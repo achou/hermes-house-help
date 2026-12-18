@@ -131,13 +131,18 @@ Steps:
 - "where's the page?" → `$HH page` (one HTML file; opens in any browser).
 
 ## Watches ("book it when it opens")
-- Confirm the terms once: date, time, window (exact = 0, default `watch_window`), apps (first
-  choice first, the other as backup), within the cap. If that day already has a visit and
+- Confirm the terms once: date, time, window (exact = 0, default `watch_window`), apps, within the
+  cap. **Apps:** if the user named one app ("Pronto 4pm only", "watch Pronto Monday"), pass
+  `--apps pronto` (or `--apps snabbit`): the watch must never book the other app. Only when no app
+  was named, leave `--apps` off (first choice first, the other as backup). If that day already has a visit and
   `ask_before_second_visit` is true, ask about the second visit in the same message ("You already
   have Pronto Mon 9:00 AM; watch for a second visit Monday evening?"): that yes covers the watch.
   Then
-  `$HH watch add YYYY-MM-DD HH:MM --window <min>` (add `--length <min>` for a length other than the
-  settings, and `--max-price <₹>` to let it book that length on its own). A day can have several
+  `$HH watch add YYYY-MM-DD HH:MM --window <min> [--apps pronto|snabbit]` (add `--length <min>` for
+  a length other than the settings, and `--max-price <₹>` to let it book that length on its own).
+  It prints `Added w<n>: <terms>` (apps, time, length, the price it books at on its own). Repeat
+  those terms to the user in your reply; if they aren't what the user asked for (e.g. both apps
+  when they named one), `$HH watch stop <id>` and add it again correctly before replying. A day can have several
   watches if their windows don't overlap (morning and evening). It prints ALREADY WATCHING when the
   window overlaps another watch, or ALREADY BOOKED when a visit is already inside the window — tell
   the user instead.

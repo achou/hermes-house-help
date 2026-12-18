@@ -129,8 +129,35 @@ def watch_add(day: str, at: str, window: int | None, apps: list[str] | None, len
     watches.append(w)
     save("watches.json", watches)
     log_change(f"Watching {day_label(date.fromisoformat(d))} {time_label(t)} (±{window} min)", None, "watch")
-    return f"Added {wid}" + (f" (that day already has {len(day_bookings)} visit(s); this is a second visit)"
-                             if day_bookings else "")
+    return f"Added {wid}: {watch_terms(w)}" + (
+        f" (that day already has {len(day_bookings)} visit(s); this is a second visit)" if day_bookings else "")
+
+
+def watch_terms(w: dict) -> str:
+    """The watch's terms in words, for the agent to repeat to the user: which apps (so a watch
+    meant for one app can't silently cover the other), time, length and the price it books at."""
+    apps = w["apps"]
+    who = f"{APP_NAMES[apps[0]]} only" if len(apps) == 1 else " or ".join(APP_NAMES[a] for a in apps)
+    when = f"{day_label(date.fromisoformat(w['date']))} {time_label(w['time'])}"
+    when += " exactly" if not w.get("window") else f" (±{w['window']} min)"
+    lengths = {a: int(w.get("length") or S.length(core.ST, a) or 0) for a in apps}
+    length = (f"{lengths[apps[0]]} min" if len(set(lengths.values())) == 1
+              else ", ".join(f"{APP_NAMES[a]} {m} min" for a, m in lengths.items()))
+    caps = {}
+    for a in apps:  # the same rule as the scheduled check (tracker.Run.check_watches)
+        if w.get("max_price"):
+            caps[a] = int(w["max_price"])
+        elif lengths[a] == S.length(core.ST, a):
+            caps[a] = S.cap(core.ST, a)
+        else:
+            caps[a] = 0
+    if len(set(caps.values())) == 1:
+        c = caps[apps[0]]
+        price = f"books on its own up to ₹{c}" if c > 0 else "no price limit set, so it asks before booking"
+    else:
+        price = "; ".join(f"{APP_NAMES[a]}: " + (f"books on its own up to ₹{c}" if c > 0 else "asks before booking")
+                          for a, c in caps.items())
+    return f"{who} · {when} · {length} · {price}"
 
 
 def watch_keep(key: str) -> str:

@@ -98,8 +98,8 @@ class SecondVisitWatchTest(unittest.TestCase):
         self.assertTrue(alerts[0].startswith("WATCH MATCH"), alerts)
 
     def test_two_watches_a_day_unless_they_overlap(self):
-        self.assertEqual(state.watch_add(self.day, "09:00", 60, None, None, None), "Added w1")
-        self.assertEqual(state.watch_add(self.day, "18:00", 60, None, None, None), "Added w2")
+        self.assertTrue(state.watch_add(self.day, "09:00", 60, None, None, None).startswith("Added w1: "))
+        self.assertTrue(state.watch_add(self.day, "18:00", 60, None, None, None).startswith("Added w2: "))
         self.assertTrue(state.watch_add(self.day, "10:30", 60, None, None, None).startswith("ALREADY WATCHING w1"))
 
     def test_watch_on_a_window_that_is_already_booked_is_refused(self):

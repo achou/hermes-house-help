@@ -9,6 +9,11 @@
   you asked for (your named time, or your preferred-slot pick) and within the price cap. A nearby
   time, another app, or a time outside your preferred slots always gets a confirmation line.
 - README: "No booking far ahead" now covers keeping track in your head (one bullet instead of two).
+- **Fix:** a watch for one app you named ("Pronto 4pm only, watch for it") could also cover the
+  other app and book it. The agent now limits the watch to the app you name (`--apps pronto`); with
+  no app named it still covers both, first choice first.
+- `watch add` now prints the watch's terms (apps, time, length, the price it books at on its own),
+  and the agent repeats them to you, so a wrong watch shows up before it books anything.
 
 ## 0.2.0 (2026-12-19)
 
