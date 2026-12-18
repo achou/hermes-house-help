@@ -94,11 +94,13 @@ Order for "book <day> <time>" (lengths from settings; `first_choice` app first):
 "book now" = instant (Pronto "Get Instant Service", Snabbit "Instant"), first-choice app first.
 "book Snabbit 2 hrs Thu 11am" = exactly that (length named by the user wins, for this booking only).
 "book <day>" with **no time**: `$HH slots <date>` prints a `default pick` line when `preferred_slots`
-is set (the earliest open start in that window, first-choice app first). Treat that pick as the
-time the user asked for: re-check it live and book it the normal way (confirmation line unless
-`confirm_before_paying` is off and it's within the cap). `none open in that window` → list the
-day's open times and offer to watch the preferred window. `preferred_slots` empty → list the day's
-open times and ask which one. Watches still need a time from the user.
+is set (the earliest open start in that window, first-choice app first). If the user named an app
+("book Pronto for Monday"), use `$HH slots <date> --app pronto`: the pick is then that app only.
+Treat the pick as the time the user asked for: re-check it live and book it the normal way.
+`none open in that window` → **don't book**: list that app's (or the day's) open times, plus the
+other app's pick if it has one, ask which one, and offer to watch the preferred window. Never fall
+back to a time outside the window on your own. `preferred_slots` empty → list the day's open times
+and ask which one. Watches still need a time from the user.
 Expert: `expert` setting ("Best Available" unless the user names someone).
 
 Steps:
@@ -108,7 +110,10 @@ Steps:
    (it shows under "Waiting for you" on the page), and wait:
    `Pronto · Sat 12 Dec, 3:00 PM · 30 min · ₹115 (₹126.02 from Pronto Money, ₹400 before). Book it?`
    Add `⚠ above your ₹<cap> cap` when it is. Offer alternatives only when there's no exact match.
-   (Skip this step when `confirm_before_paying` is false and the price is within the cap.)
+   Skip this step only when ALL hold: `confirm_before_paying` is false, the price is within the
+   cap, and the slot is exactly what was asked for (the named app/time, or the default pick inside
+   `preferred_slots` when no time was given). A nearby time, another app than the one named, or
+   any time outside the preferred window always gets this confirmation line.
 4. On the answer: `$HH approval clear <id>`. On yes: `$HH claim 20`, re-walk to the same slot (it
    may have gone — say so and offer what's open), check the total, make sure the wallet covers it
    (Pronto: tick "Use Pronto Money"), tap the final button, read the booking back from the app's

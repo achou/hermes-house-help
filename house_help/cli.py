@@ -59,6 +59,7 @@ def build(p: argparse.ArgumentParser) -> None:
     sub.add_parser("status", help="upcoming visits, OTPs, wallets, watches, questions waiting")
     s = sub.add_parser("slots", help="open slots from the last refresh")
     s.add_argument("date", nargs="?")
+    s.add_argument("--app", choices=("pronto", "snabbit"), help="default pick for this app only (the user named it)")
     s = sub.add_parser("refresh", help="check the apps now")
     s.add_argument("--slots", action="store_true", help="also refresh open slots (a few minutes)")
     s = sub.add_parser("watch", help="watch a day and book when a slot opens within your terms")
@@ -285,7 +286,7 @@ def dispatch(args: argparse.Namespace, bridge: Bridge | None) -> int:
             print(state.status())
             return 0
         if cmd == "slots":
-            print(state.slots(args.date))
+            print(state.slots(args.date, args.app))
             return 0
         if cmd == "refresh":
             return _run_tracker("refresh", *(["--slots"] if args.slots else []), bridge=bridge)

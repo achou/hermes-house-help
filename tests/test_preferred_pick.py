@@ -42,6 +42,21 @@ class PreferredPickTest(unittest.TestCase):
         self.assertIsNone(state.preferred_pick(core.load("slots.json", {})["days"][0]))
         self.assertNotIn("default pick", state.slots(self.day))
 
+    def test_named_app_only_never_falls_back_to_the_other_app_or_outside_the_window(self):
+        # "book Pronto for Monday": Pronto has only 8:30 AM, Snabbit has 2:00 PM
+        self.slots(["08:30"], ["14:00"])
+        core.ST["preferred_slots"] = "14:00-15:00"
+        d = core.load("slots.json", {})["days"][0]
+        self.assertIsNone(state.preferred_pick(d, "pronto"))
+        self.assertEqual(state.preferred_pick(d, "snabbit"), ("snabbit", "14:00"))
+        self.assertIn("default pick (2:00 PM–3:00 PM, Pronto only): none open in that window",
+                      state.slots(self.day, "pronto"))
+
+    def test_named_app_picks_its_own_earliest_in_the_window(self):
+        self.slots(["14:30"], ["14:00"])
+        core.ST["preferred_slots"] = "14:00-15:00"
+        self.assertIn("default pick (2:00 PM–3:00 PM, Pronto only): Pronto 2:30 PM", state.slots(self.day, "pronto"))
+
     def test_slots_output_names_the_pick(self):
         self.slots([], ["14:15", "14:30"])
         core.ST["preferred_slots"] = "14:00-15:00"

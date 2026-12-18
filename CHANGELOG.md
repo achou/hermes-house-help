@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Fix:** "Book Pronto for Monday" (an app named, no time) no longer books whatever that app has
+  open. The default pick sticks to the app you name (`hermes house-help slots <date> --app pronto`)
+  and to your preferred slots; if nothing in the window is open, the agent asks instead of booking.
+- With `confirm_before_paying` off, the agent now books on its own only a slot that is exactly what
+  you asked for (your named time, or your preferred-slot pick) and within the price cap. A nearby
+  time, another app, or a time outside your preferred slots always gets a confirmation line.
+- README: "No booking far ahead" now covers keeping track in your head (one bullet instead of two).
+
 ## 0.2.0 (2026-12-19)
 
 - **"Book Monday" with no time** now books your preferred slot when `preferred_slots` is set: the

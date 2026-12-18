@@ -225,7 +225,7 @@ Desktop under **Settings → Plugins → House Help**.
 | `watch_window` | `60` | Default time window (± minutes) for a new watch. |
 | `expert` | `Best Available` | Expert preference when booking. |
 | `ask_before_second_visit` | `true` | Ask before booking a second visit on a day that already has one. Also: when you book another visit on a watched day, outside the watch's window, the watch pauses and asks whether you still want it. Off = it keeps watching. |
-| `confirm_before_paying` | `true` | Ask before every booking. Watches you confirmed still book on their own. Off: a request within the price cap is booked straight away; over the cap, a second visit on the same day and extra-cost offers still ask. |
+| `confirm_before_paying` | `true` | Ask before every booking. Watches you confirmed still book on their own. Off: a booking that is exactly what you asked for (your named time, or your preferred-slot pick when you give no time) and within the price cap is booked straight away. A nearby time, another app, a time outside your preferred slots, a price over the cap, a second visit on the same day and extra-cost offers still ask. |
 
 Only one length per app is refreshed in the background, which keeps the phone's work short. You
 can still ask for another length for one booking ("book Snabbit 2 hours Saturday"); the agent
@@ -280,7 +280,7 @@ settings; if you want something different, change the scheduled job's delivery w
 | `owner_name` | empty | Your name in messages. Empty = "you". |
 | `timezone` | empty | Time zone such as `Asia/Kolkata`. Empty = the computer's. |
 | `day_starts_at` | `0` | For night owls: before this hour, "tomorrow" means the coming daytime. For example `6`. |
-| `preferred_slots` | empty | Times to highlight on the page, and the default time when you ask to book a day without naming one ("book Monday"): the earliest open slot in this window, first-choice app first. For example `14:00-15:00`. |
+| `preferred_slots` | empty | Times to highlight on the page, and the default time when you ask to book a day without naming one ("book Monday", "book Pronto for Monday"): the earliest open slot in this window, first-choice app first (or only the app you name). If nothing in the window is open, the agent asks instead of booking another time. For example `14:00-15:00`. |
 | `page` | `true` | Write the status page. |
 
 ## The status page

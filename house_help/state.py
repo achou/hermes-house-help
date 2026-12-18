@@ -51,41 +51,42 @@ def status() -> str:
     return "\n".join(out)
 
 
-def preferred_pick(d: dict) -> tuple[str, str] | None:
+def preferred_pick(d: dict, app: str | None = None) -> tuple[str, str] | None:
     """The default slot for "book <day>" with no time: the earliest open start inside
-    `preferred_slots` on the first-choice app, else on the other app. None when the setting is
-    empty or nothing in the window is open."""
+    `preferred_slots` on the first-choice app, else on the other app. With `app` (the user named
+    one), that app only. None when the setting is empty or nothing in the window is open."""
     if not core.ST.get("preferred_slots"):
         return None
     lo, hi = S.parse_window(core.ST["preferred_slots"])
-    enabled = S.apps_enabled(core.ST)
+    enabled = [a for a in S.apps_enabled(core.ST) if app in (None, a)]
     first = core.ST.get("first_choice", "pronto")
-    for app in sorted(enabled, key=lambda a: a != first):
-        inside = sorted(t for t in ((d.get(app) or {}).get("times") or []) if lo <= t < hi)
+    for a in sorted(enabled, key=lambda x: x != first):
+        inside = sorted(t for t in ((d.get(a) or {}).get("times") or []) if lo <= t < hi)
         if inside:
-            return app, inside[0]
+            return a, inside[0]
     return None
 
 
-def slots(day: str | None = None) -> str:
+def slots(day: str | None = None, app: str | None = None) -> str:
+    """Saved open slots. With `app`, the default pick is for that app only (the user named it)."""
     s = load("slots.json", {})
     out = [f"Scanned {ago(s.get('scanned_at'))}"]
     pref = core.ST.get("preferred_slots")
     for d in s.get("days", []):
         if day and d["date"] != day:
             continue
-        for app in S.apps_enabled(core.ST):
-            info = d.get(app)
+        for a in S.apps_enabled(core.ST):
+            info = d.get(a)
             if info is None:
                 continue
             times = ", ".join(time_label(t) for t in info.get("times") or []) or (info.get("note") or "none")
             price = f" · ₹{info['price']:g}" if info.get("price") else ""
             length = f" {info['minutes']} min" if info.get("minutes") else ""
-            out.append(f"{d['label']} · {APP_NAMES[app]}{length}: {times}{price}")
+            out.append(f"{d['label']} · {APP_NAMES[a]}{length}: {times}{price}")
         if pref:
             lo, hi = S.parse_window(pref)
-            pick = preferred_pick(d)
-            window = f"{time_label(lo)}–{time_label(hi)}"
+            pick = preferred_pick(d, app)
+            window = f"{time_label(lo)}–{time_label(hi)}" + (f", {APP_NAMES[app]} only" if app else "")
             out.append(f"{d['label']} · default pick ({window}): "
                        + (f"{APP_NAMES[pick[0]]} {time_label(pick[1])}" if pick else "none open in that window"))
     return "\n".join(out)
