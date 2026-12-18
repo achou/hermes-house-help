@@ -91,8 +91,8 @@ intervals, all settings:
   for your booking length in each app, plus the bookings list and wallets, then checks your
   watches.
 - **Watch check** (every 15 minutes by default, only while a watch is pending): reads just the
-  watched dates, so it's much quicker than a slot refresh. It runs during slot hours, and outside
-  them too if you turn on `watch_outside_slot_hours`.
+  watched dates, so it's much quicker than a slot refresh. It runs during slot hours (the whole
+  day by default), and outside them too if you turn on `watch_outside_slot_hours`.
 
 Pulling a tracked booking's details always comes first. A slot refresh or watch check starts with
 it, and if a bookings check falls due while slots are still being read, the refresh pauses,

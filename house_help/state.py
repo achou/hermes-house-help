@@ -157,7 +157,17 @@ def watch_terms(w: dict) -> str:
     else:
         price = "; ".join(f"{APP_NAMES[a]}: " + (f"books on its own up to ₹{c}" if c > 0 else "asks before booking")
                           for a, c in caps.items())
-    return f"{who} · {when} · {length} · {price}"
+    hours = ""
+    if not core.ST.get("watch_outside_slot_hours") and not all(
+            core.in_slot_hours(datetime(2000, 1, 1, h)) for h in range(24)):
+        a, b = int(core.ST.get("slots_from", 0)), int(core.ST.get("slots_until", 24))
+        hours = f" · checked only {_hour(a)}–{_hour(b)}"
+    return f"{who} · {when} · {length} · {price}{hours}"
+
+
+def _hour(h: int) -> str:
+    h %= 24
+    return "midnight" if h == 0 else "noon" if h == 12 else f"{h} AM" if h < 12 else f"{h - 12} PM"
 
 
 def watch_keep(key: str) -> str:

@@ -48,6 +48,20 @@ class WatchAppsTest(unittest.TestCase):
         out = state.watch_add(self.day, "16:00", 0, ["pronto"], 60, 220)
         self.assertIn("books on its own up to ₹220", out)
 
+    def test_hours_note_only_when_slot_hours_limit_the_watch(self):
+        out = state.watch_add(self.day, "16:00", 0, ["pronto"], None, None)
+        self.assertNotIn("checked only", out)  # 0-24 (the default): around the clock
+        state.watch_stop("all")
+        core.ST.update(slots_from=7, slots_until=23)
+        out = state.watch_add(self.day, "16:00", 0, ["pronto"], None, None)
+        self.assertTrue(out.endswith(" · checked only 7 AM–11 PM"), out)
+        state.watch_stop("all")
+        core.ST.update(slots_from=22, slots_until=6)
+        self.assertIn("checked only 10 PM–6 AM", state.watch_add(self.day, "16:00", 0, ["pronto"], None, None))
+        state.watch_stop("all")
+        core.ST["watch_outside_slot_hours"] = True
+        self.assertNotIn("checked only", state.watch_add(self.day, "16:00", 0, ["pronto"], None, None))
+
 
 if __name__ == "__main__":
     unittest.main()

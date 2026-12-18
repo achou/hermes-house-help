@@ -1,7 +1,7 @@
 ---
 name: house-help
 description: "Use when booking or checking house help on Pronto/Snabbit."
-version: 0.2.1
+version: 0.2.2
 metadata:
   hermes:
     tags: [house-help, pronto, snabbit, android, adb, bookings]
@@ -35,7 +35,10 @@ alert, ratings, name (`owner_name`), time zone and `day_starts_at`. Screen maps:
    again.
 3. **Price caps** (`pronto_price_cap`, `snabbit_price_cap`) apply to the **listed service price
    before fees and tax** for that app's length. 0 = always ask. Above the cap → say so and ask,
-   every time, watches included.
+   every time, watches included. A price the user names in the request ("up to ₹300", "max 300")
+   replaces the cap **for that request only**: it's the limit for booking on your own and for
+   asking, and a watch that comes from that request gets `--max-price <that price>`. Never change
+   the cap setting for it.
 4. **Wallet only.** Pronto Money / Snabbit wallet. Never UPI, card, or anything that asks for a
    PIN or OTP. If the wallet can't cover the total, stop and tell the user. When you report
    wallets, give the balance only; ignore rewards and coins (never mention them).
@@ -157,8 +160,10 @@ Steps:
   watch was set never pause it.
 - Pending watches are checked every `watch_every` minutes (only the watched dates) and at every
   slot refresh, during slot hours only, unless `watch_outside_slot_hours` is on: then also
-  outside slot hours.
-  If the user wants a watch to run through the night, say so and offer to turn that on.
+  outside slot hours. The `Added` line ends with `checked only <from>–<until>` only when that
+  limit applies; then (and only then) offer to check through the night too
+  (`$HH set watch_outside_slot_hours true`). Without that ending the watch already runs around
+  the clock: don't mention hours.
 
 ## Scheduled check output in this chat (`[Cronjob "…House help check" output …]`)
 The check runs without AI and posts here only when something needs action (the page is already

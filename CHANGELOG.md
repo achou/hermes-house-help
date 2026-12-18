@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.2 (2026-12-19)
+
+- **Fix:** the agent no longer offers to "run the watch through the night" when your slot hours
+  already cover the whole day (0–24, the default). A watch's terms end with
+  `checked only <from>–<until>` only when slot hours really limit it, and only then does the
+  agent offer `watch_outside_slot_hours`.
+- A price you name in a request ("book Pronto 1 hr at 4 up to ₹300") replaces the price cap for
+  that request only, including a watch that comes from it. Your cap setting doesn't change.
+
 ## 0.2.1 (2026-12-19)
 
 - **Fix:** "Book Pronto for Monday" (an app named, no time) no longer books whatever that app has
