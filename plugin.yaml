@@ -1,0 +1,50 @@
+name: house-help
+label: House Help
+kind: standalone
+version: 0.1.0
+manifest_version: 2
+api_version: 1
+author: achou
+license: AGPL-3.0-or-later
+homepage: https://github.com/achou/hermes-house-help
+description: >
+  Books house help on Pronto and Snabbit by driving a spare Android phone over USB (adb):
+  finds open slots, books after your yes (wallet only, within your price caps), watches full days,
+  tracks upcoming visits and OTPs, and writes a status page you open in any browser. A scheduled
+  check (no AI) refreshes slots and bookings in the background. macOS and Linux.
+requires_hermes: ">=1.0.4"
+tags: [house-help, india, android, adb, bookings, automation]
+provides_tools: []
+provides_hooks: []
+# Generated from house_help/settings.py (tests/test_settings.py keeps them identical).
+config_schema:
+  pronto: {type: bool, default: true, label: "Use Pronto", description: "Check and book on Pronto."}
+  snabbit: {type: bool, default: true, label: "Use Snabbit", description: "Check and book on Snabbit."}
+  first_choice: {type: str, default: "pronto", choices: ["pronto", "snabbit"], label: "First choice", description: "Which app to try first when both have a slot."}
+  pronto_length: {type: str, default: "60", choices: ["30", "60", "90", "120"], label: "Pronto booking length (minutes)", description: "30, 60, 90 or 120. Only this length is refreshed in the background."}
+  snabbit_length: {type: str, default: "60", choices: ["60", "90", "120", "150"], label: "Snabbit booking length (minutes)", description: "60, 90, 120 or 150. Only this length is refreshed in the background."}
+  pronto_price_cap: {type: int, default: 250, label: "Pronto price cap (₹)", description: "Highest listed price (before fees and tax) for your Pronto length. 0 = always ask."}
+  snabbit_price_cap: {type: int, default: 250, label: "Snabbit price cap (₹)", description: "Highest listed price (before fees and tax) for your Snabbit length. 0 = always ask."}
+  nearby_window: {type: int, default: 60, label: "Nearby window (minutes)", description: "When the exact time asked for isn't open, how far either side to look."}
+  watch_window: {type: int, default: 60, label: "Default watch window (± minutes)", description: "Time window for a new watch."}
+  expert: {type: str, default: "Best Available", label: "Expert preference", description: "Expert to choose when booking."}
+  ask_before_second_visit: {type: bool, default: true, label: "Ask before a second visit", description: "Ask before booking a second visit on a day that already has one."}
+  confirm_before_paying: {type: bool, default: true, label: "Confirm before paying", description: "Ask before every booking. Watches you confirmed still book on their own."}
+  wallet_alert: {type: int, default: 500, label: "Low wallet alert (₹)", description: "Tell you once when a wallet drops below this amount."}
+  slots_every: {type: str, default: "60", choices: ["15", "30", "60", "120", "180"], label: "Slot refresh every (minutes)", description: "How often every date's open slots are refreshed. The bookings list and wallets are read at the same time."}
+  watch_every: {type: str, default: "15", choices: ["10", "15", "20", "30", "60", "120", "180"], label: "Watch check every (minutes)", description: "While a watch is pending, how often its dates are checked for an open slot (only the watched dates, so it's quicker than a full slot refresh)."}
+  bookings_every: {type: str, default: "15", choices: ["10", "15", "20", "30", "60"], label: "Bookings check every (minutes)", description: "How often to check for a booking in its tracking window and pull its details (time, OTP, expert, status)."}
+  slots_from: {type: int, default: 0, label: "Slot refresh from (hour)", description: "Hour (0-23) slot refreshes start."}
+  slots_until: {type: int, default: 24, label: "Slot refresh until (hour)", description: "Hour (1-24) slot refreshes stop. Bookings are checked at any hour."}
+  watch_outside_slot_hours: {type: bool, default: false, label: "Watches: check outside slot hours", description: "While a watch is pending, keep checking the watched dates every watch_every minutes outside slots_from-slots_until too. Off = watches are checked only during slot hours."}
+  track_before_start: {type: int, default: 60, label: "Start tracking (minutes before the visit)", description: "How many minutes before a booking starts to begin pulling its details."}
+  track_after_end: {type: int, default: 180, label: "Stop tracking (minutes after the visit ends)", description: "How many minutes after a booking ends to keep pulling its details."}
+  phone_serial: {type: str, default: "", label: "Phone serial", description: "Which phone to use (set by setup)."}
+  screen_off: {type: bool, default: true, label: "Screen off after checks", description: "Turn the phone's screen off after each check."}
+  pronto_rating: {type: str, default: "5", choices: ["skip", "1", "2", "3", "4", "5"], label: "Pronto rating after a visit", description: "Stars to give when Pronto asks you to rate a finished visit, or skip. Never adds the expert to favourites, never posts a public review."}
+  snabbit_rating: {type: str, default: "5", choices: ["skip", "1", "2", "3", "4", "5"], label: "Snabbit rating after a visit", description: "Stars to give when Snabbit asks you to rate a finished visit, or skip. Never adds the expert to favourites, never posts a public review."}
+  owner_name: {type: str, default: "", label: "Your name", description: "Your name in messages. Empty = 'you'."}
+  timezone: {type: str, default: "", label: "Time zone", description: "For example Asia/Kolkata. Empty = the computer's time zone."}
+  day_starts_at: {type: int, default: 0, label: "Day starts at (hour)", description: "For night owls: before this hour, 'tomorrow' means the coming daytime."}
+  preferred_slots: {type: str, default: "", label: "Preferred slots", description: "Times to highlight on the page, e.g. 14:00-15:00."}
+  page: {type: bool, default: true, label: "Status page", description: "Write the status page after every check."}

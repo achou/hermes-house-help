@@ -1,0 +1,1 @@
+"""House Help's code: settings, data, phone, app readers, the scheduled check, setup, page, CLI."""

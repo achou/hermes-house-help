@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f5fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14121c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="__ICON_PNG__" type="image/png" sizes="180x180">
+<link rel="icon" href="__ICON__" type="image/svg+xml">
+<link rel="apple-touch-icon" href="__ICON_PNG__">
+<title>House Help</title>
+<style>
+  :root {
+    --bg: #f6f5fb; --card: #ffffff; --text: #1d1b26; --muted: #6b6878; --line: #e7e4ef;
+    --accent: #7c4dff; --accent-soft: #efe9ff; --pronto: #0e9f6e; --snabbit: #d6336c;
+    --warn-bg: #fff4e5; --warn: #b25e00; --bad-bg: #ffe9ec; --bad: #c4162a; --chip: #f1eff6;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14121c; --card: #1e1b29; --text: #ecebf2; --muted: #9b98a8; --line: #2e2a3b;
+      --accent: #a98bff; --accent-soft: #2c2445; --pronto: #34d399; --snabbit: #f472b6;
+      --warn-bg: #3a2a10; --warn: #fbbf6a; --bad-bg: #3d1820; --bad: #ff7a8a; --chip: #2a2637;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 14px 14px 40px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin: 4px 2px 12px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+  h1 img { width: 32px; height: 32px; border-radius: 9px; }
+  .updated { color: var(--muted); font-size: 13px; }
+  .wallets { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 2px 12px; }
+  .wallet { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px 6px 10px; font-size: 13px; --c: var(--accent); }
+  .wallet.pronto { --c: var(--pronto); } .wallet.snabbit { --c: var(--snabbit); }
+  .wallet { border-color: color-mix(in srgb, var(--c) 40%, var(--line)); background: color-mix(in srgb, var(--c) 9%, var(--card)); }
+  .wallet svg { width: 16px; height: 16px; color: var(--c); flex: none; }
+  .wallet .nm { color: var(--c); font-weight: 700; }
+  .wallet b { font-variant-numeric: tabular-nums; }
+  .wallet.low { background: var(--bad-bg); border-color: transparent; color: var(--bad); }
+  .wallet.low svg, .wallet.low .nm { color: var(--bad); }
+  .banner { border-radius: var(--radius); padding: 10px 14px; margin: 0 0 12px; font-size: 14px; }
+  .banner.warn { background: var(--warn-bg); color: var(--warn); }
+  .banner.bad { background: var(--bad-bg); color: var(--bad); font-weight: 600; }
+  .grid { display: grid; gap: 12px; }
+  @media (min-width: 860px) { .grid { grid-template-columns: 1.05fr 0.95fr; align-items: start; } }
+  .col { display: grid; gap: 12px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 10px; font-weight: 700; }
+  section.attention { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  section.attention h2 { color: var(--accent); }
+  .empty { color: var(--muted); font-size: 14px; }
+  .item + .item { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .app { font-weight: 700; }
+  .app.pronto { color: var(--pronto); } .app.snabbit { color: var(--snabbit); }
+  .next .when { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .otp { margin: 10px 0 6px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .otp .label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .otp .code { font-size: 44px; font-weight: 800; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; line-height: 1; }
+  .otp .pending { font-size: 15px; color: var(--muted); }
+  .status-pill { display: inline-block; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
+  .shot { margin-top: 12px; }
+  .shot img { width: 100%; max-width: 360px; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  .row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .row .right { color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; }
+  .day + .day { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+  .day .dname { font-weight: 700; margin-bottom: 4px; }
+  .appslots { display: grid; grid-template-columns: 74px 1fr; gap: 4px 8px; align-items: start; margin-top: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { background: var(--chip); border-radius: 8px; padding: 2px 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .chip.pref { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .price { color: var(--muted); font-size: 12px; margin-left: 2px; align-self: center; }
+  .none { color: var(--muted); font-size: 13px; font-style: italic; }
+  ul.changes { list-style: none; margin: 0; padding: 0; }
+  ul.changes li { display: grid; grid-template-columns: 86px 1fr; gap: 8px; font-size: 14px; padding: 5px 0; }
+  ul.changes li + li { border-top: 1px dashed var(--line); }
+  ul.changes .t { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; padding-top: 2px; }
+  .answer { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .nextscan { background: var(--accent-soft); border-radius: 10px; padding: 8px 12px; font-size: 13px; margin: 0 0 12px; }
+  .nextscan:empty { display: none; }
+  .err { padding: 40px 10px; text-align: center; color: var(--muted); }
+  .setup { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 0 2px 12px; font-size: 13px; color: var(--muted); }
+  .setup .svc { display: inline-flex; gap: 6px; align-items: baseline; }
+  .setup .svc b { color: var(--text); font-weight: 600; }
+  .setup .off { font-style: italic; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><img src="__ICON__" alt="">House Help</h1>
+    <div class="updated"><span id="updated">Loading…</span></div>
+  </header>
+  <div id="nextscan" class="nextscan"></div>
+  <div id="setup" class="setup"></div>
+  <div id="banner"></div>
+  <div class="wallets" id="wallets"></div>
+  <div class="grid">
+    <div class="col">
+      <section class="attention" id="waiting" hidden><h2>Waiting for you</h2><div class="body"></div></section>
+      <section id="next"><h2>Next visit</h2><div class="body"></div></section>
+      <section id="watches"><h2>Still trying to book</h2><div class="body"></div></section>
+      <section id="upcoming"><h2>Upcoming visits</h2><div class="body"></div></section>
+    </div>
+    <div class="col">
+      <section id="slots"><h2>Open slots</h2><div class="body"></div></section>
+      <section id="changes"><h2>Recent changes</h2><div class="body"></div></section>
+    </div>
+  </div>
+</div>
+<script>
+// Written by the House Help plugin after every check. The data below is embedded, so this file
+// opens straight from disk. It doesn't reload itself: reload the page to see a newer check.
+const S = /*__STATUS__*/null;
+const TZ = S.timezone || undefined;
+const APPN = { pronto: "Pronto", snabbit: "Snabbit" };
+const WALLET_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`;
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const d = (iso) => (iso ? new Date(iso) : null);
+const fmt = (date, opts) => date.toLocaleString("en-IN", { timeZone: TZ, ...opts });
+const clock = (date) => fmt(date, { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
+const dayShort = (date) => fmt(date, { weekday: "short", day: "numeric", month: "short" });
+function sameDay(a, b) { return fmt(a, { dateStyle: "short" }) === fmt(b, { dateStyle: "short" }); }
+function when(iso) {
+  const t = d(iso); if (!t) return "—";
+  const now = new Date();
+  const y = new Date(now.getTime() - 864e5);
+  const tm = new Date(now.getTime() + 864e5);
+  const prefix = sameDay(t, now) ? "Today" : sameDay(t, y) ? "Yesterday" : sameDay(t, tm) ? "Tomorrow" : dayShort(t);
+  return `${prefix}, ${clock(t)}`;
+}
+// Fetch state. "running" is real: the plugin marks the whole of a run that uses the phone and
+// clears it at the end (ignored after 30 min in case a run died). A scheduled refresh that passed
+// less than 5 min ago without a finished fetch since also counts as in progress, so the page never
+// shows the old "Updated" time next to the following refresh time.
+function fetchState(lastAt) {
+  const nowMs = Date.now();
+  const since = d(S.fetch_running?.since);
+  const times = (S.refresh_times || []).map((x) => new Date(x).getTime());
+  const due = Math.max(...times.filter((t) => t <= nowMs), 0);
+  const last = d(lastAt);
+  const starting = due && nowMs - due < 5 * 60000 && (!last || last.getTime() < due);
+  const running = (!!since && nowMs - since.getTime() < 30 * 60000) || starting;
+  const next = times.find((t) => t > nowMs);
+  return { running, next: next ? new Date(next) : null };
+}
+function ago(iso) {
+  const t = d(iso); if (!t) return "never";
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return "just now";
+  if (m < 90) return `${m} min ago`;
+  if (m < 2880) return `${Math.round(m / 60)} h ago`;
+  return `${Math.round(m / 1440)} days ago`;
+}
+const t12 = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+const app = (a) => `<span class="app ${esc(a)}">${esc(APPN[a] || a)}</span>`;
+const rupees = (n) => (n == null ? "" : `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
+const todayISO = () => new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+const ALL_APPS = ["pronto", "snabbit"];
+const isOn = (a) => !!S.setup?.[a]?.enabled;
+const len = (m) => (!m ? "?" : m < 60 ? `${m} min` : `${+(m / 60).toFixed(1)} hr`);
+const every = (m) => (m >= 60 && m % 60 === 0 ? (m === 60 ? "every hour" : `every ${m / 60} hours`) : `every ${m} min`);
+
+function render() {
+  const lf = S.last_fetch || S.last_check || {};
+  const fs = fetchState(lf.at);
+  const banners = [];
+  if (fs.running) {
+    $("#updated").textContent = "";
+    $("#nextscan").innerHTML = `<b>Data fetch in progress</b>`;
+  } else {
+    $("#updated").textContent = lf.at ? `Updated ${when(lf.at)} · ${ago(lf.at)}` : "Not updated yet";
+    $("#nextscan").innerHTML = fs.next ? `Next slot refresh: <b>${esc(when(fs.next.toISOString()))}</b>` : "";
+    const due = d(S.next_check_by);
+    if (!lf.at) banners.push(`<div class="banner warn">No checks have run yet.</div>`);
+    else if (due && Date.now() > due.getTime() + 20 * 60000)
+      banners.push(`<div class="banner bad">Checks look stopped — the last one was ${esc(ago(lf.at))} (the next was due ${esc(when(S.next_check_by))}). Is Hermes running?</div>`);
+    if (S.failure)
+      banners.push(`<div class="banner warn">Last data fetch failed: ${esc(S.failure.error)}. Failing since ${esc(when(S.failure.since))}; showing the last good data and retrying automatically.</div>`);
+    else if (lf.at && lf.ok === false)
+      banners.push(`<div class="banner warn">Last data fetch had a problem: ${esc((lf.problems || []).join("; "))}</div>`);
+  }
+  if (Date.now() - new Date(S.generated_at).getTime() > 3 * 3600000 && !fs.running)
+    banners.push(`<div class="banner warn">This page was written ${esc(ago(S.generated_at))}.</div>`);
+  $("#banner").innerHTML = banners.join("");
+
+  const iv = S.intervals || {};
+  const hours = iv.slots_from || iv.slots_until !== 24 ? ` (${iv.slots_from}:00–${iv.slots_until}:00)` : "";
+  $("#setup").innerHTML = ALL_APPS.map((a) => isOn(a)
+      ? `<span class="svc">${app(a)} <b>${esc(len(S.setup[a].minutes))}</b>${S.setup[a].cap ? ` · up to ${esc(rupees(S.setup[a].cap))}` : ""}</span>`
+      : `<span class="svc">${app(a)} <span class="off">not configured</span></span>`).join("")
+    + (iv.slots_every ? `<span>Slots refresh ${esc(every(iv.slots_every))}${esc(hours)} · bookings checked ${esc(every(iv.bookings_every))} · watches ${esc(every(iv.watch_every || iv.slots_every))}</span>` : "");
+
+  const w = S.wallets || {};
+  $("#wallets").innerHTML = (S.apps || []).filter((a) => w[a] && w[a].balance != null).map((a) => {
+    const x = w[a];
+    return `<span class="wallet ${a}${x.low ? " low" : ""}" title="${esc(APPN[a])} wallet · read ${esc(ago(x.at))}">${WALLET_ICON}<span class="nm">${esc(APPN[a])}</span> <b>${esc(rupees(x.balance))}</b>${x.low ? " · low" : ""}</span>`;
+  }).join("") || `<span class="wallet">Wallets not read yet</span>`;
+
+  const waiting = S.waiting || [];
+  $("#waiting").hidden = waiting.length === 0;
+  $("#waiting .body").innerHTML = waiting.map((a) => `<div class="item"><div>${esc(a.text)}</div>
+    <div class="meta">Asked ${esc(when(a.asked_at))}${a.slot_open === false ? " · slot may be gone — I'll re-check when you answer" : ""}</div>
+    <div class="answer">Answer in the agent's chat.</div></div>`).join("");
+
+  const n = S.next_visit;
+  if (!n) $("#next .body").innerHTML = `<div class="empty">No visits booked.</div>`;
+  else {
+    const moved = n.original_start && n.original_start !== n.start ? ` <span class="meta" style="display:inline">(was ${esc(t12(n.original_start))})</span>` : "";
+    $("#next .body").innerHTML = `<div class="next">
+      <div class="when">${esc(n.day_label)}, ${esc(n.time_label)}${moved}</div>
+      <div class="meta">${app(n.app)} · ${esc(n.minutes || "?")} min${n.expert ? ` · ${esc(n.expert)}` : ""}${n.price ? ` · ${esc(rupees(n.price))}` : ""}</div>
+      <div class="otp">${n.otp ? `<span class="label">OTP</span><span class="code">${esc(n.otp)}</span>` : `<span class="label">OTP</span><span class="pending">comes when an expert is assigned</span>`}</div>
+      ${n.status ? `<span class="status-pill">${esc(n.status)}</span>` : ""}
+      ${S.screen ? `<div class="shot"><div class="meta">Booking screen · ${esc(ago(S.screen.at))}</div><img src="${S.screen.data}" alt="Latest booking screen"></div>` : ""}
+    </div>`;
+  }
+
+  const watches = S.watches || [];
+  $("#watches .body").innerHTML = watches.length ? watches.map((x) => {
+    const apps = (x.apps || []).map((a) => APPN[a] || a);
+    const terms = `${apps[0] || ""}${apps[1] ? `, ${apps[1]} as backup` : ""}`;
+    const win = x.window ? ` · ±${x.window} min` : "";
+    const len = x.length ? ` · ${x.length} min` : "";
+    return `<div class="item"><div class="row"><div><b>${esc(dayShort(new Date(x.date + "T12:00:00Z")))}, ${esc(t12(x.time))}</b></div><div class="right">checked ${esc(ago(x.last_checked))}</div></div>
+      <div class="meta">${esc(terms)}${esc(win)}${esc(len)} · asked ${esc(when(x.asked_at))}</div>
+      <div style="margin-top:4px">${/waiting for you/.test(x.status_text || "") ? `${esc(x.status_text)} — see above` : esc(x.status_text || "not checked yet")}</div></div>`;
+  }).join("") : `<div class="empty">Not watching any day.</div>`;
+
+  const up = S.upcoming || [];
+  $("#upcoming .body").innerHTML = up.length ? up.map((b) => `<div class="item"><div class="row">
+      <div><b>${esc(b.day_label)}, ${esc(b.time_label)}</b> · ${app(b.app)} · ${esc(b.minutes || "?")} min</div>
+      <div class="right">${b.otp ? `OTP <b>${esc(b.otp)}</b>` : "OTP later"}</div></div>
+      ${b.status ? `<div class="meta">${esc(b.status)}</div>` : ""}</div>`).join("")
+    : `<div class="empty">${n ? "Nothing else booked." : "Nothing booked."}</div>`;
+
+  const sl = S.slots || {};
+  const days = (sl.days || []).filter((x) => x.date >= todayISO());
+  $("#slots h2").textContent = sl.scanned_at ? `Open slots · as of ${when(sl.scanned_at)}` : "Open slots";
+  const pw = S.preferred;
+  const pref = (t) => !!pw && t >= pw[0] && t < pw[1];
+  $("#slots .body").innerHTML = (days.length && pw ? `<div class="meta" style="margin:-4px 0 8px">Your preferred times (${esc(t12(pw[0]))}–${esc(t12(pw[1]))}) are highlighted.</div>` : "") + (days.length ? days.map((x) => `<div class="day"><div class="dname">${esc(x.label)}</div>
+      <div class="appslots">${ALL_APPS.map((a) => {
+        if (!isOn(a)) return `<div>${app(a)}</div><div class="none">not configured</div>`;
+        const info = x[a];
+        if (!info) return `<div>${app(a)}</div><div class="none">not open for booking yet</div>`;
+        const times = info.times || [];
+        const label = info.minutes ? len(info.minutes) : "";
+        return `<div>${app(a)}</div><div class="chips">${times.length ? times.map((t) => `<span class="chip ${pref(t) ? "pref" : ""}">${esc(t12(t))}</span>`).join("") + `<span class="price">${esc(label)}${info.price != null ? ` · ${esc(rupees(info.price))}` : ""}</span>` : `<span class="none">${esc(info.note || "none open")}</span>`}</div>`;
+      }).join("")}</div></div>`).join("")
+    : `<div class="empty">No slot refresh yet. The next one fills this in.</div>`);
+
+  const ch = S.changes || [];
+  $("#changes .body").innerHTML = ch.length ? `<ul class="changes">${ch.slice(0, 25).map((c) => `<li><span class="t">${esc(when(c.at))}</span><span>${esc(c.text)}</span></li>`).join("")}</ul>`
+    : `<div class="empty">Nothing in the last 3 days.</div>`;
+}
+
+render();
+// Coming back to the tab only re-renders the same data, so "12 min ago" stays true.
+document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+</script>
+</body>
+</html>

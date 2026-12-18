@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+# Never commit a user's data folder or page
+plugin-data/
+*.html.tmp
