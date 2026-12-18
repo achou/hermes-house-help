@@ -51,9 +51,26 @@ def status() -> str:
     return "\n".join(out)
 
 
+def preferred_pick(d: dict) -> tuple[str, str] | None:
+    """The default slot for "book <day>" with no time: the earliest open start inside
+    `preferred_slots` on the first-choice app, else on the other app. None when the setting is
+    empty or nothing in the window is open."""
+    if not core.ST.get("preferred_slots"):
+        return None
+    lo, hi = S.parse_window(core.ST["preferred_slots"])
+    enabled = S.apps_enabled(core.ST)
+    first = core.ST.get("first_choice", "pronto")
+    for app in sorted(enabled, key=lambda a: a != first):
+        inside = sorted(t for t in ((d.get(app) or {}).get("times") or []) if lo <= t < hi)
+        if inside:
+            return app, inside[0]
+    return None
+
+
 def slots(day: str | None = None) -> str:
     s = load("slots.json", {})
     out = [f"Scanned {ago(s.get('scanned_at'))}"]
+    pref = core.ST.get("preferred_slots")
     for d in s.get("days", []):
         if day and d["date"] != day:
             continue
@@ -65,6 +82,12 @@ def slots(day: str | None = None) -> str:
             price = f" · ₹{info['price']:g}" if info.get("price") else ""
             length = f" {info['minutes']} min" if info.get("minutes") else ""
             out.append(f"{d['label']} · {APP_NAMES[app]}{length}: {times}{price}")
+        if pref:
+            lo, hi = S.parse_window(pref)
+            pick = preferred_pick(d)
+            window = f"{time_label(lo)}–{time_label(hi)}"
+            out.append(f"{d['label']} · default pick ({window}): "
+                       + (f"{APP_NAMES[pick[0]]} {time_label(pick[1])}" if pick else "none open in that window"))
     return "\n".join(out)
 
 

@@ -281,7 +281,7 @@ settings; if you want something different, change the scheduled job's delivery w
 | `owner_name` | empty | Your name in messages. Empty = "you". |
 | `timezone` | empty | Time zone such as `Asia/Kolkata`. Empty = the computer's. |
 | `day_starts_at` | `0` | For night owls: before this hour, "tomorrow" means the coming daytime. For example `6`. |
-| `preferred_slots` | empty | Times to highlight on the page, for example `14:00-15:00`. |
+| `preferred_slots` | empty | Times to highlight on the page, and the default time when you ask to book a day without naming one ("book Monday"): the earliest open slot in this window, first-choice app first. For example `14:00-15:00`. |
 | `page` | `true` | Write the status page. |
 
 ## The status page

@@ -93,6 +93,12 @@ Order for "book <day> <time>" (lengths from settings; `first_choice` app first):
 3. Nearest open slot within `nearby_window` minutes either side, first-choice app first
 "book now" = instant (Pronto "Get Instant Service", Snabbit "Instant"), first-choice app first.
 "book Snabbit 2 hrs Thu 11am" = exactly that (length named by the user wins, for this booking only).
+"book <day>" with **no time**: `$HH slots <date>` prints a `default pick` line when `preferred_slots`
+is set (the earliest open start in that window, first-choice app first). Treat that pick as the
+time the user asked for: re-check it live and book it the normal way (confirmation line unless
+`confirm_before_paying` is off and it's within the cap). `none open in that window` → list the
+day's open times and offer to watch the preferred window. `preferred_slots` empty → list the day's
+open times and ask which one. Watches still need a time from the user.
 Expert: `expert` setting ("Best Available" unless the user names someone).
 
 Steps:

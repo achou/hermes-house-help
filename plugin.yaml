@@ -46,5 +46,5 @@ config_schema:
   owner_name: {type: str, default: "", label: "Your name", description: "Your name in messages. Empty = 'you'."}
   timezone: {type: str, default: "", label: "Time zone", description: "For example Asia/Kolkata. Empty = the computer's time zone."}
   day_starts_at: {type: int, default: 0, label: "Day starts at (hour)", description: "For night owls: before this hour, 'tomorrow' means the coming daytime."}
-  preferred_slots: {type: str, default: "", label: "Preferred slots", description: "Times to highlight on the page, e.g. 14:00-15:00."}
+  preferred_slots: {type: str, default: "", label: "Preferred slots", description: "Times to highlight on the page, and the default time when you ask to book a day without naming one, e.g. 14:00-15:00."}
   page: {type: bool, default: true, label: "Status page", description: "Write the status page after every check."}

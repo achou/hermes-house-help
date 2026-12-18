@@ -76,7 +76,7 @@ SCHEMA: dict[str, tuple[str, object, tuple | None, str, str]] = {
     "timezone": ("str", "", None, "Time zone", "For example Asia/Kolkata. Empty = the computer's time zone."),
     "day_starts_at": ("int", 0, None, "Day starts at (hour)",
                       "For night owls: before this hour, 'tomorrow' means the coming daytime."),
-    "preferred_slots": ("str", "", None, "Preferred slots", "Times to highlight on the page, e.g. 14:00-15:00."),
+    "preferred_slots": ("str", "", None, "Preferred slots", "Times to highlight on the page, and the default time when you ask to book a day without naming one, e.g. 14:00-15:00."),
     "page": ("bool", True, None, "Status page", "Write the status page after every check."),
 }
 
