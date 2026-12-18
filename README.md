@@ -11,8 +11,9 @@ Booking house help through the apps takes more effort than it should:
 
 - **Too many taps.** Every booking starts with closing pop-ups for passes and promotions, then
   several more taps before you can even see which slots are open.
-- **No booking well in advance.** You can't book a slot far ahead; a day opens for booking only
-  shortly before, so you have to keep coming back until it does.
+- **No booking far ahead.** Each day opens for booking only 2–3 days in advance, so you have to
+  remember to keep checking until the day you want opens. A watch does the remembering and the
+  checking for you.
 - **Repeat service doesn't help.** Pronto's service on repeat never shows any slots.
 - **Slots open at random.** A slot can open at any time of day and be gone within minutes, so
   getting one means checking the apps again and again.
@@ -20,8 +21,6 @@ Booking house help through the apps takes more effort than it should:
   matter get lost among them.
 - **Two apps, two places to look.** Bookings, OTPs and wallet balances are split across two
   apps. House Help puts them together on one simple, clean page.
-- **Keeping track in your head.** Remembering when slots might open for the day you need is one
-  more thing on your mind. A watch does the remembering and the checking for you.
 - **Keeping the family in the loop.** You aren't always the one who answers the door when the helper
   arrives, and whoever does needs the visit's OTP. With House Help, anyone at home can ask the
   agent for the OTP and the visit details, for example on WhatsApp.
