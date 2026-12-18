@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 (2026-12-19)
 
 - **Fix:** "Book Pronto for Monday" (an app named, no time) no longer books whatever that app has
   open. The default pick sticks to the app you name (`hermes house-help slots <date> --app pronto`)
