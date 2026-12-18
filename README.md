@@ -226,7 +226,7 @@ Desktop under **Settings → Plugins → House Help**.
 | `watch_window` | `60` | Default time window (± minutes) for a new watch. |
 | `expert` | `Best Available` | Expert preference when booking. |
 | `ask_before_second_visit` | `true` | Ask before booking a second visit on a day that already has one. Also: when you book another visit on a watched day, outside the watch's window, the watch pauses and asks whether you still want it. Off = it keeps watching. |
-| `confirm_before_paying` | `true` | Ask before every booking. Watches you confirmed still book on their own. |
+| `confirm_before_paying` | `true` | Ask before every booking. Watches you confirmed still book on their own. Off: a request within the price cap is booked straight away; over the cap, a second visit on the same day and extra-cost offers still ask. |
 
 Only one length per app is refreshed in the background, which keeps the phone's work short. You
 can still ask for another length for one booking ("book Snabbit 2 hours Saturday"); the agent
