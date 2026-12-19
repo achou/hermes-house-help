@@ -1,7 +1,7 @@
 name: house-help
 label: House Help
 kind: standalone
-version: 0.2.2
+version: 0.3.0
 manifest_version: 2
 api_version: 1
 author: achou
@@ -48,3 +48,4 @@ config_schema:
   day_starts_at: {type: int, default: 0, label: "Day starts at (hour)", description: "For night owls: before this hour, 'tomorrow' means the coming daytime."}
   preferred_slots: {type: str, default: "", label: "Preferred slots", description: "Times to highlight on the page, and the default time when you ask to book a day without naming one, e.g. 14:00-15:00."}
   page: {type: bool, default: true, label: "Status page", description: "Write the status page after every check."}
+  trmnl_webhook_url: {type: str, default: "", label: "TRMNL webhook URL", description: "Webhook URL of your House Help plugin on TRMNL (its settings page shows it). Empty = off. Keep it private: anyone with it can change your screen."}

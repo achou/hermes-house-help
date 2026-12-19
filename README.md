@@ -282,6 +282,7 @@ settings; if you want something different, change the scheduled job's delivery w
 | `day_starts_at` | `0` | For night owls: before this hour, "tomorrow" means the coming daytime. For example `6`. |
 | `preferred_slots` | empty | Times to highlight on the page, and the default time when you ask to book a day without naming one ("book Monday", "book Pronto for Monday"): the earliest open slot in this window, first-choice app first (or only the app you name). If nothing in the window is open, the agent asks instead of booking another time. For example `14:00-15:00`. |
 | `page` | `true` | Write the status page. |
+| `trmnl_webhook_url` | empty | Your TRMNL plugin's webhook URL. Empty = off. See "Show it on a TRMNL". |
 
 ## The status page
 
@@ -319,6 +320,42 @@ serving it: `sudo tailscale serve --https=443 --set-path=/house-help off`. Teste
 
 The page contains your OTPs and bookings. Keep it out of synced or shared folders.
 
+## Show it on a TRMNL
+
+If you have a [TRMNL](https://trmnl.com) e-ink screen, House Help can keep it up to date: next
+visit and its OTP, questions waiting for you, watches, open slots and wallets. It works in all four
+TRMNL layouts:
+
+- **Quadrant** (a quarter of a mashup): the next visit with its OTP, a question waiting for your OK,
+  watches, then each app's open times in words.
+- **Half screen** (either way): the next visit and OTP, questions or watches, wallets. No open times.
+- **Full screen**: everything on the status page. Five days of open slots, one line per app, with
+  your preferred-time pick highlighted.
+
+![House Help on a TRMNL X, full screen](assets/screenshots/trmnl-full.png)
+
+It needs a private plugin, so your TRMNL needs the Developer edition (a one-time add-on from
+TRMNL). Tested on a TRMNL X; the templates also fit the original TRMNL.
+
+1. Make the plugin file: `hermes -p househelp house-help trmnl zip --out ~/Downloads`
+2. On trmnl.com: **Plugins → Private Plugin → Import new**, and choose `house-help-trmnl.zip`.
+   TRMNL creates the plugin and adds it to your playlist.
+3. On the new plugin's page, copy its **Webhook URL**, then:
+   `hermes -p househelp house-help set trmnl_webhook_url <the URL>`. That sends the screen at once.
+4. Put it where you want it in your playlist: on its own or in a mashup.
+
+After that it updates itself: at the end of every scheduled check, and right after the agent books,
+adds or stops a watch, or asks you something. It sends only when something changed, and at most
+once every five minutes (TRMNL takes 12 updates an hour). The screen then shows it at its next
+refresh.
+
+`hermes house-help trmnl` says whether it's on and when it last sent; `trmnl push` sends now;
+`trmnl data` prints what it sends.
+
+The webhook URL works like a password for that screen: anyone who has it can change what it shows.
+What House Help sends (visits, OTPs, wallets, open slots) is stored on TRMNL's servers. To stop,
+set `trmnl_webhook_url` to empty (`hermes house-help set trmnl_webhook_url ""`).
+
 ## Commands
 
 ```text
@@ -334,6 +371,7 @@ hermes house-help watch list
 hermes house-help watch stop ID|YYYY-MM-DD|all
 hermes house-help watch keep ID|YYYY-MM-DD        keep a watch that paused for another visit that day
 hermes house-help page [--open]           where the status page is
+hermes house-help trmnl [status|push|data|zip]   the TRMNL screen (see "Show it on a TRMNL")
 hermes house-help schedule [--off]        create, update or remove the scheduled check
 ```
 
@@ -353,7 +391,7 @@ Please read this before installing:
 - **It stores your data on your computer only:** bookings, OTPs, wallet balances, open slots, a
   history of changes and phone screenshots (the newest 300), in the agent's
   `plugin-data/house-help/` folder. The plugin sends nothing over the network and has no
-  telemetry. When you chat with the agent, your AI model provider sees what the agent reads, as
+  telemetry, except to your own TRMNL screen if you set one up (see "Show it on a TRMNL"). When you chat with the agent, your AI model provider sees what the agent reads, as
   with anything else you ask Hermes.
 - **It runs in the background:** one scheduled job (no AI model), every 15 minutes with the
   default intervals. It only touches the phone for a slot refresh or a booking it's tracking.
@@ -379,7 +417,6 @@ Please read this before installing:
 - **More than one booking length per app.** Refresh slots for several lengths at once, for
   example both 30 minutes and 1 hour on Pronto.
 - **Urban Company InstaHelp.** Support for a third app.
-- **TRMNL plugins.** The next visit, its OTP and open slots on a TRMNL e-ink display.
 
 ## Troubleshooting
 

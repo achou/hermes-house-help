@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 (2026-12-19)
+
+- **TRMNL e-ink screens.** House Help can keep a TRMNL up to date: next visit and OTP, questions
+  waiting for you, watches, open slots and wallets, in all four layouts (full, both halves,
+  quadrant). Import the plugin from `hermes house-help trmnl zip`, then set `trmnl_webhook_url`.
+  It sends after every scheduled check and after the agent books, changes a watch or asks you
+  something, only when something changed, at most once every five minutes. See "Show it on a
+  TRMNL" in the README.
+- New setting `trmnl_webhook_url` and command `hermes house-help trmnl [status|push|data|zip]`.
+- `approval add --short` lets the agent give a question in a few words for small screens; watch
+  questions from the scheduled check get one automatically.
+
 ## 0.2.2 (2026-12-19)
 
 - **Fix:** the agent no longer offers to "run the watch through the night" when your slot hours

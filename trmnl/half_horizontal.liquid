@@ -1,0 +1,46 @@
+<div class="layout layout--row layout--stretch-y">
+  <div class="grid gap--large w--full h--full">
+    <div class="col--span-5 flex flex--row flex--between flex--center-y gap">
+      {% if next %}
+      <div class="flex flex--col flex--left gap--xsmall">
+        <span class="label label--underline lg:label--large">Next visit · {{ next.day }}</span>
+        <span class="value value--small lg:value--large">{{ next.time }}</span>
+        <span class="label lg:label--large" data-clamp="1">{{ next.date }} · {{ next.app }}</span>
+      </div>
+      <div class="bg--gray-75 rounded px--4 py--2 flex flex--col flex--center-x no-shrink">
+        <span class="label">OTP</span>
+        {% if next.otp != "" %}<span class="value value--base lg:value--xlarge value--tnums text--bold">{{ next.otp }}</span>{% else %}<span class="label text--bold">not yet</span>{% endif %}
+      </div>
+      {% else %}
+      <div class="flex flex--col flex--left gap--xsmall">
+        <span class="label label--underline lg:label--large">Next visit</span>
+        <span class="title lg:title--large">No visit booked</span>
+      </div>
+      {% endif %}
+    </div>
+    <div class="col--span-7 flex flex--col flex--between flex--left h--full">
+      <div class="flex flex--col flex--left gap--small w--full">
+        {% for n in needs limit: 1 %}
+        <span class="label label--underline lg:label--large">Waiting for you</span>
+        <div class="bg--gray-75 rounded px--2 py--1 w--full"><span class="label lg:label--large text--bold" data-clamp="1">{{ n.text }}</span></div>
+        {% endfor %}
+        {% if watches.size > 0 %}
+        <span class="label label--underline lg:label--large">Still trying to book</span>
+        {% for w in watches limit: 2 %}
+        <span class="label lg:label--large hidden lg:inline" data-clamp="1">{{ w.short }} · {{ w.status }}</span>
+        <span class="label lg:hidden" data-clamp="1">{{ w.short }}</span>
+        {% endfor %}
+        {% endif %}
+        {% if needs.size == 0 and watches.size == 0 %}
+        <span class="label label--underline lg:label--large">Upcoming visits</span>
+        {% for v in later limit: 2 %}<span class="label lg:label--large" data-clamp="1">{{ v.date }}, {{ v.time }} · {{ v.app }}</span>{% else %}<span class="label label--gray lg:label--large">Nothing else booked</span>{% endfor %}
+        {% endif %}
+      </div>
+      <div class="flex flex--row flex--left flex--center-y gap--large w--full">
+        {% for w in wallets %}<div class="flex flex--row flex--center-y gap--small"><span class="label lg:label--large text--bold">{{ w.balance }}</span><span class="label lg:label--large">{{ w.app }}</span>{% if w.low %}<span class="label label--filled">LOW</span>{% endif %}</div>{% endfor %}
+        {% if problem != "" %}<span class="label label--gray">Last check had a problem</span>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{{ hh_title }}

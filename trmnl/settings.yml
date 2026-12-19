@@ -1,0 +1,18 @@
+---
+name: House Help
+strategy: webhook
+refresh_interval: 15
+dark_mode: 'no'
+no_screen_padding: 'no'
+custom_fields:
+- keyname: about
+  field_type: author_bio
+  name: About this plugin
+  description: "Shows your House Help agent (a Hermes Agent plugin that books Pronto and Snabbit) on TRMNL: next visit and its OTP, questions waiting for you, watches, open slots and wallets. House Help sends the data itself whenever it changes. Copy the Webhook URL below into House Help with <code>hermes house-help set trmnl_webhook_url URL</code>."
+  github_url: https://github.com/achou/hermes-house-help
+  learn_more_url: https://github.com/achou/hermes-house-help#show-it-on-a-trmnl
+  category: life
+- keyname: webhook_url
+  field_type: copyable_webhook_url
+  name: Webhook URL
+  description: "Copy this into House Help on the computer that runs it. Keep it private: anyone with it can change this screen."

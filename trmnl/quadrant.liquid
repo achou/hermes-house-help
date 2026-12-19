@@ -1,0 +1,39 @@
+<div class="layout layout--col layout--top layout--stretch-x gap--small">
+  {% if next %}
+  <div class="flex flex--row flex--between flex--center-y w--full gap">
+    <div class="flex flex--col flex--left gap--xsmall">
+      <span class="label" data-clamp="1">{{ next.day }} · {{ next.app }} · {{ next.length }}</span>
+      <span class="value value--xsmall lg:value--small">{{ next.time }}</span>
+    </div>
+    <div class="bg--gray-75 rounded px--3 py--1 flex flex--col flex--center-x no-shrink">
+      <span class="label label--small">OTP</span>
+      {% if next.otp != "" %}<span class="value value--small lg:value--base value--tnums text--bold">{{ next.otp }}</span>{% else %}<span class="label text--bold">not yet</span>{% endif %}
+    </div>
+  </div>
+  {% else %}
+  <span class="label text--bold">No visit booked</span>
+  {% endif %}
+  <div class="columns" data-overflow="true" data-overflow-max-cols="1">
+    <div class="column">
+      {% for n in needs limit: 1 %}
+      <div class="item"><div class="content">
+        <span class="label text--bold">Waiting for your OK</span>
+        <span class="label" data-clamp="1">{{ n.text }}</span>
+      </div></div>
+      {% endfor %}
+      {% for w in watches limit: 2 %}
+      <div class="item"><div class="content">
+        <span class="label hidden lg:inline" data-clamp="1">Watching {{ w.short }} · {{ w.status }}</span>
+        <span class="label lg:hidden" data-clamp="1">Watching {{ w.short }}</span>
+      </div></div>
+      {% endfor %}
+      {% for line in open %}
+      <div class="item"><div class="content">
+        <span class="label hidden lg:inline" data-clamp="1">{{ line.t }}</span>
+        <span class="label lg:hidden" data-clamp="1">{{ line.s }}</span>
+      </div></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{{ hh_title }}

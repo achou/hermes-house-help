@@ -1,7 +1,7 @@
 ---
 name: house-help
 description: "Use when booking or checking house help on Pronto/Snabbit."
-version: 0.2.2
+version: 0.3.0
 metadata:
   hermes:
     tags: [house-help, pronto, snabbit, android, adb, bookings]
@@ -110,7 +110,8 @@ Steps:
 1. `$HH status` for that date (rule 7). If the day isn't open yet → offer a watch (below).
 2. `$HH claim 20`, find the slot (read-only walk). Note listed price, total, wallet balance.
 3. Send one confirmation line, record it with `$HH approval add "<the line>" --date YYYY-MM-DD`
-   (it shows under "Waiting for you" on the page), and wait:
+   (it shows under "Waiting for you" on the page; when it isn't the usual line below, add
+   `--short "<the question in under 40 characters>"` for small screens such as TRMNL), and wait:
    `Pronto · Sat 12 Dec, 3:00 PM · 30 min · ₹115 (₹126.02 from Pronto Money, ₹400 before). Book it?`
    Add `⚠ above your ₹<cap> cap` when it is. Offer alternatives only when there's no exact match.
    Skip this step only when ALL hold: `confirm_before_paying` is false, the price is within the
@@ -132,6 +133,10 @@ Steps:
 - "status / what's booked / OTP?" → `$HH status` (saved, with ages). Lead with the next visit.
 - "refresh / check now" → `$HH refresh` (both apps' bookings + wallets, ~2 min), then `$HH status`.
 - "where's the page?" → `$HH page` (one HTML file; opens in any browser).
+- TRMNL screen: `$HH trmnl` says whether it's on and when it last sent. It updates itself after
+  every check and after `booked`, `watch` and `approval` changes; `$HH trmnl push` sends it now.
+  To set it up, the user imports the ZIP from `$HH trmnl zip` on trmnl.com, then
+  `hermes house-help set trmnl_webhook_url <URL>` (a private write key: never repeat it in chat).
 
 ## Watches ("book it when it opens")
 - Confirm the terms once: date, time, window (exact = 0, default `watch_window`), apps, within the

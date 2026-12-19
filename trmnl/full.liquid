@@ -1,0 +1,91 @@
+<div class="layout layout--col layout--top layout--stretch-x gap">
+  {% if problem != "" %}
+  <div class="bg--gray-75 rounded px--3 py--1 w--full"><span class="label text--bold" data-clamp="1">{{ problem }}. What you see may be out of date.</span></div>
+  {% endif %}
+  <div class="grid gap--large w--full h--full">
+    <div class="col--span-5 flex flex--col flex--left flex--top gap h--full">
+      {% if next %}
+      <span class="label label--underline lg:label--large">Next visit · {{ next.day }}</span>
+      <div class="flex flex--row flex--between flex--center-y w--full gap">
+        <span class="value value--small lg:value--large">{{ next.time }}</span>
+        <div class="bg--gray-75 rounded px--4 py--2 flex flex--col flex--center-x no-shrink">
+          <span class="label">OTP</span>
+          {% if next.otp != "" %}<span class="value value--large lg:value--xlarge value--tnums text--bold">{{ next.otp }}</span>{% else %}<span class="label text--bold">not yet</span>{% endif %}
+        </div>
+      </div>
+      <span class="label lg:label--large" data-clamp="1">{{ next.date }} · {{ next.app }} · {{ next.length }}</span>
+      <span class="label label--gray lg:label--large hidden lg:block" data-clamp="1">{% if next.helper != "" %}{{ next.helper }} · {% endif %}{{ next.status }}</span>
+      {% else %}
+      <span class="label label--underline lg:label--large">Next visit</span>
+      <span class="title lg:title--large">No visit booked</span>
+      {% if pick %}
+      <span class="label lg:label--large">Earliest in your {{ pick.window }}</span>
+      <span class="value value--xsmall lg:value--small">{{ pick.text }}</span>
+      {% endif %}
+      {% endif %}
+
+      {% if needs.size > 0 %}
+      <span class="label label--underline lg:label--large">Waiting for you</span>
+      {% for n in needs %}<div class="bg--gray-75 rounded px--2 py--1 w--full"><span class="label lg:label--large text--bold" data-clamp="1">{{ n.text }}</span></div>{% endfor %}
+      {% endif %}
+
+      {% if watches.size > 0 %}
+      <span class="label label--underline lg:label--large">Still trying to book</span>
+      {% for w in watches %}
+      <div class="flex flex--col flex--left">
+        <span class="label lg:label--large text--bold" data-clamp="1">{{ w.when }}</span>
+        <span class="label lg:label--large hidden lg:block" data-clamp="1">{{ w.terms }}</span>
+        <span class="label label--gray lg:label--large" data-clamp="1">{{ w.status }}</span>
+      </div>
+      {% endfor %}
+      {% endif %}
+
+      {% if later.size > 0 %}
+      <div class="hidden lg:flex flex--col flex--left gap">
+        <span class="label label--underline lg:label--large">Upcoming visits</span>
+        {% for v in later %}<span class="label lg:label--large" data-clamp="1">{{ v.date }}, {{ v.time }} · {{ v.app }} · {{ v.length }}{% if v.otp != "" %} · OTP {{ v.otp }}{% endif %}</span>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col--span-7 flex flex--col flex--left gap h--full">
+        <div class="flex flex--row flex--between w--full">
+          <span class="label label--underline lg:label--large">Open slots</span>
+          <span class="label label--gray lg:label--large">{% for a in apps %}{{ a.name }} {{ a.length }}{% if a.price != "" %} {{ a.price }}{% endif %}{% unless forloop.last %} · {% endunless %}{% endfor %}</span>
+        </div>
+      <div class="grow flex flex--col gap--distribute w--full">
+        {% for d in days %}
+        <div class="{% if forloop.index > 3 %}hidden lg:block {% endif %}w--full">
+        <div class="flex flex--col flex--left gap--xsmall w--full">
+          <div class="flex flex--row flex--between w--full border--h-5">
+            <span class="label lg:label--large text--bold">{{ d.label }}{% if d.rel == "Today" or d.rel == "Tomorrow" %} · {{ d.rel }}{% endif %}</span>
+            {% if d.visit != "" %}<span class="label lg:label--large">{{ d.visit }}</span>{% endif %}
+          </div>
+          {% for a in apps %}
+          <div class="flex flex--row flex--left w--full">
+            <span class="label label--gray lg:label--large w--16 lg:w--20 no-shrink">{{ a.name }}</span>
+            {% assign x = d[a.key] %}<span class="label lg:label--large"><span>{{ x.pre }}{% if x.pick != "" %}<span class="text--bold bg--gray-75 1bit:bg--black 1bit:text--white rounded--small px--0.5">{{ x.pick }}</span>{% endif %}{{ x.post }}</span></span>
+          </div>
+          {% endfor %}
+        </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="flex flex--col flex--left gap--small w--full mt--2">
+        {% if pick %}<span class="label hidden lg:flex"><span><span class="text--bold bg--gray-75 rounded--small px--0.5">Highlighted</span> = first open in your {{ pick.window }}</span></span>{% endif %}
+        <div class="flex flex--row flex--left flex--center-y gap--large w--full">
+          {% for w in wallets %}
+          <div class="flex flex--row flex--center-y gap--small">
+            <span class="value value--xsmall lg:value--small value--tnums">{{ w.balance }}</span>
+            <span class="label lg:label--large">{{ w.app }}</span>
+            {% if w.low %}<span class="label label--filled">LOW</span>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <span class="label label--gray hidden lg:block" data-clamp="1">{{ setup }}{% if next_check != "" %} · next check {{ next_check }}{% endif %}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{{ hh_title }}

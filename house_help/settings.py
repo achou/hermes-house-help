@@ -78,6 +78,9 @@ SCHEMA: dict[str, tuple[str, object, tuple | None, str, str]] = {
                       "For night owls: before this hour, 'tomorrow' means the coming daytime."),
     "preferred_slots": ("str", "", None, "Preferred slots", "Times to highlight on the page, and the default time when you ask to book a day without naming one, e.g. 14:00-15:00."),
     "page": ("bool", True, None, "Status page", "Write the status page after every check."),
+    # Screen
+    "trmnl_webhook_url": ("str", "", None, "TRMNL webhook URL",
+                          "Webhook URL of your House Help plugin on TRMNL (its settings page shows it). Empty = off. Keep it private: anyone with it can change your screen."),
 }
 
 APPS = ("pronto", "snabbit")
@@ -131,6 +134,8 @@ def coerce(key: str, value) -> object:
             raise SettingError(f"unknown time zone {out!r} (use a name like Asia/Kolkata)") from None
     if key == "preferred_slots" and out:
         parse_window(str(out))
+    if key == "trmnl_webhook_url" and out and not str(out).startswith(("https://", "http://")):
+        raise SettingError("trmnl_webhook_url must be the https:// address from your TRMNL plugin's settings")
     return out
 
 

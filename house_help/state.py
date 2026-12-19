@@ -209,10 +209,12 @@ def watch_list() -> str:
     return "\n".join(lines) or "Not watching any day."
 
 
-def approval_add(text: str, day: str | None, kind: str) -> str:
+def approval_add(text: str, day: str | None, kind: str, short: str | None = None) -> str:
     items = load("approvals.json", [])
     aid = f"a{int(now().timestamp())}"
     items.append({"id": aid, "kind": kind, "date": day, "text": text, "asked_at": iso(now()), "slot_open": True})
+    if short:
+        items[-1]["short"] = short
     save("approvals.json", items)
     return f"Added {aid}"
 

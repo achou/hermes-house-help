@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import json
 import os
 import re
 import subprocess
@@ -82,6 +83,7 @@ def build(p: argparse.ArgumentParser) -> None:
     x.add_argument("text", nargs="+")
     x.add_argument("--date")
     x.add_argument("--kind", default="booking")
+    x.add_argument("--short", help="the question in a few words, for small screens (TRMNL)")
     a.add_parser("list")
     x = a.add_parser("clear")
     x.add_argument("key")
@@ -102,6 +104,9 @@ def build(p: argparse.ArgumentParser) -> None:
     s = sub.add_parser("phone", help="(agent) drive the phone: status, dump, find, tap, shot, ...")
     s.add_argument("action")
     s.add_argument("args", nargs="*")
+    s = sub.add_parser("trmnl", help="TRMNL e-ink screen: status, push now, show the data, export the plugin ZIP")
+    s.add_argument("trmnl_cmd", nargs="?", choices=("status", "push", "data", "zip"), default="status")
+    s.add_argument("--out", help="folder for the ZIP (default: the current folder)")
     sub.add_parser("tick", help="(scheduler) the scheduled check")
     sub.add_parser("env", help="(agent) print the fast command for this agent")
 
@@ -191,10 +196,20 @@ def _phone(action: str, args: list[str]) -> int:
     return 0
 
 
+def _screen() -> None:
+    """After the agent changes what the TRMNL screen shows: push it (quietly; never fails the command)."""
+    if core.ST.get("trmnl_webhook_url"):
+        from . import trmnl
+        trmnl.safe_push()
+
+
 def _settings_table() -> str:
     lines = []
     for key, (typ, default, choices, label, _desc) in S.SCHEMA.items():
         val = core.ST.get(key)
+        if key == "trmnl_webhook_url" and val:
+            from . import trmnl
+            val = trmnl.mask(str(val))
         allowed = f"  [{', '.join(c for c in choices if c)}]" if choices else ""
         mark = "" if val == default else "   (changed)"
         lines.append(f"{key:24} = {val!s:16}{mark}  {label}{allowed}")
@@ -266,8 +281,11 @@ def dispatch(args: argparse.Namespace, bridge: Bridge | None) -> int:
             return device.run(True, args.phone, set_setting=lambda k, v: bridge.set(k, v),
                               schedule_fn=None if args.no_schedule else schedule.ensure, soul_fn=soul)
         if cmd == "doctor":
-            from . import device
-            return device.run(False)
+            from . import device, trmnl
+            rc = device.run(False)
+            if core.ST.get("trmnl_webhook_url"):
+                print(trmnl.status())
+            return rc
         if cmd == "settings":
             print(_settings_table())
             print("\nChange with: hermes house-help set <name> <value>")
@@ -275,12 +293,17 @@ def dispatch(args: argparse.Namespace, bridge: Bridge | None) -> int:
         if cmd == "set":
             value = bridge.set(args.name, args.value)
             bridge.refresh()
-            print(f"{args.name} = {value}")
+            from . import trmnl
+            print(f"{args.name} = {trmnl.mask(str(value)) if args.name == 'trmnl_webhook_url' else value}")
             if args.name in ("slots_every", "bookings_every", "watch_every"):
                 from . import schedule
                 if schedule.saved().get("job_id"):
                     print(schedule.ensure())
             page.export()
+            if args.name == "trmnl_webhook_url" and value:
+                print(trmnl.safe_push(force=True))
+            elif core.ST.get("trmnl_webhook_url"):
+                trmnl.safe_push()
             return 0
         if cmd == "status":
             print(state.status())
@@ -312,26 +335,48 @@ def dispatch(args: argparse.Namespace, bridge: Bridge | None) -> int:
             else:
                 print(state.watch_list())
             page.export()
+            if sub != "list":
+                _screen()
             return 0
         if cmd == "approval":
             sub = args.approval_cmd or "list"
             if sub == "add":
-                print(state.approval_add(" ".join(args.text), args.date, args.kind))
+                print(state.approval_add(" ".join(args.text), args.date, args.kind, args.short))
             elif sub == "clear":
                 print(state.approval_clear(args.key))
             else:
                 print(state.approval_list())
             page.export()
+            if sub != "list":
+                _screen()
             return 0
         if cmd == "booked":
             print(state.booked(args.app, args.date, args.time, args.minutes, args.price, args.otp))
             page.export()
+            _screen()
             return 0
         if cmd == "claim":
             print(state.claim(args.minutes))
             return 0
         if cmd == "release":
             print(state.release())
+            return 0
+        if cmd == "trmnl":
+            from . import trmnl
+            sub = args.trmnl_cmd
+            if sub == "push":
+                print(trmnl.safe_push(force=True))
+            elif sub == "data":
+                data = trmnl.body()
+                print(json.dumps(json.loads(data)["merge_variables"], ensure_ascii=False, indent=1))
+                print(f"\n{len(data)} bytes (TRMNL takes up to {trmnl.LIMIT})")
+            elif sub == "zip":
+                path = trmnl.export_zip(Path(args.out or ".").expanduser().resolve())
+                print(path)
+                print("TRMNL: Plugins → Private Plugin → Import new → choose this file. Then copy its Webhook URL "
+                      "and run: hermes house-help set trmnl_webhook_url <URL>")
+            else:
+                print(trmnl.status())
             return 0
         if cmd == "page":
             path = page.export() or page.page_path()

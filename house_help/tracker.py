@@ -361,12 +361,22 @@ class Run:
                     f"{APP_NAMES[o['app']]} {time_label(o['time'])} ({o['minutes']} min, "
                     f"{'₹%g' % o['price'] if o['price'] is not None else 'price ?'}"
                     f"{', above cap' if o['over_cap'] else ''})" for o in options) + ". Book one?"
+                wd_s = wd.strftime("%a")
+                if len(options) == 1:
+                    o = options[0]
+                    short = (f"Book {APP_NAMES[o['app']]} {wd_s} {time_label(o['time'])}?"
+                             + (f" ₹{o['price']:g}" if o["price"] is not None else ""))
+                elif len(options) == 2:
+                    short = f"{wd_s}: " + " or ".join(f"{APP_NAMES[o['app']]} {time_label(o['time'])}" for o in options) + "?"
+                else:
+                    short = f"{wd_s} {time_label(w['time'])} isn't open. Pick from {len(options)} other times?"
                 sig = json.dumps([(o["app"], o["time"]) for o in options])
                 prev = next((a for a in approvals if a.get("watch_id") == w["id"]), None)
                 if not prev or prev.get("signature") != sig:
                     approvals = [a for a in approvals if a.get("watch_id") != w["id"]]
                     approvals.append({"id": f"a-{w['id']}", "kind": "watch", "watch_id": w["id"], "date": w["date"],
-                                      "text": text, "asked_at": iso(now()), "slot_open": True, "signature": sig})
+                                      "text": text, "short": short, "asked_at": iso(now()), "slot_open": True,
+                                      "signature": sig})
                     self.alerts.append(text)
                 else:
                     prev["slot_open"] = True
@@ -868,4 +878,10 @@ def guarded(mode: str, *flags: str) -> int:
         signal.alarm(0)
     if CURRENT["fetched"]:
         end_fetch()
+    if core.ST.get("trmnl_webhook_url"):  # the check is done: update the TRMNL screen if anything changed
+        from . import trmnl
+        result = trmnl.safe_push()
+        if result.startswith(("TRMNL: not sent", "TRMNL: couldn't")):
+            with open(core.DATA / "tracker-error.log", "a") as f:
+                f.write(f"{iso(now())} {result}\n")
     return rc
