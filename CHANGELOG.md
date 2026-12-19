@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.1 (2026-12-19)
+
+- **TRMNL quadrant, simpler and bigger.** A quarter of a mashup now shows only the next visit
+  (day, date, time, app, length) with its OTP, and the first question waiting for your OK, in
+  large type so you can read it across the room. More than one question shows "+N more waiting".
+  With no visit and nothing waiting it says so. Watches, later visits and open times are gone from
+  the quadrant (the full layout still has them all).
+- TRMNL doesn't update a plugin's markup on its own: paste the new `trmnl/quadrant.liquid` into
+  your House Help plugin's Quadrant markup on trmnl.com. The data House Help sends hasn't changed,
+  so the 0.3.0 markup keeps working until you do.
+
 ## 0.3.0 (2026-12-19)
 
 - **TRMNL e-ink screens.** House Help can keep a TRMNL up to date: next visit and OTP, questions

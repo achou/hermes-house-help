@@ -176,6 +176,12 @@ class TemplatesTest(unittest.TestCase):
             for var in re.findall(r"{{-?\s*([a-z_]+)", text) + re.findall(r"{%-?\s*(?:if|elsif|for \w+ in|unless)\s+([a-z_]+)", text):
                 self.assertIn(var, keys | loop_vars, f"{name}: {var}")
 
+    def test_quadrant_shows_only_the_next_visit_and_what_waits_for_you(self):
+        import re
+        text = (ROOT / "trmnl" / "quadrant.liquid").read_text()
+        used = set(re.findall(r"{{-?\s*([a-z_]+)", text) + re.findall(r"{%-?\s*(?:if|elsif|for \w+ in|unless)\s+([a-z_]+)", text))
+        self.assertEqual(used - {"hh_title"}, {"next", "needs"})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -326,8 +326,8 @@ If you have a [TRMNL](https://trmnl.com) e-ink screen, House Help can keep it up
 visit and its OTP, questions waiting for you, watches, open slots and wallets. It works in all four
 TRMNL layouts:
 
-- **Quadrant** (a quarter of a mashup): the next visit with its OTP, a question waiting for your OK,
-  watches, then each app's open times in words.
+- **Quadrant** (a quarter of a mashup): only the next visit with its OTP and a question waiting for
+  your OK, in large type ("+1 more waiting" when there are more). No watches or open times.
 - **Half screen** (either way): the next visit and OTP, questions or watches, wallets. No open times.
 - **Full screen**: everything on the status page. Five days of open slots, one line per app, with
   your preferred-time pick highlighted.
