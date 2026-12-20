@@ -217,8 +217,11 @@ def _visit(b: dict, at: datetime) -> dict:
     day = "Now" if start <= at <= end_dt(b) or core.in_progress(b) else _rel(d, at.date())
     running = bool(b.get("ends")) and core.in_progress(b)
     otp_label, otp = core.current_otp(b)
-    return {"day": day, "date": day_label(d), "time": time_label(b["ends"] if running else b["start"]),
-            "time_note": "Ends at" if running else "", "otp_label": otp_label, "app": APP_NAMES[b["app"]],
+    time = time_label(b["ends"] if running else b["start"])
+    when = day_label(d) if day in day_label(d) else f"{day}, {day_label(d)}"
+    return {"day": day, "date": day_label(d), "time": time, "clock": time.split(" ")[0], "ampm": time.split(" ")[1],
+            "time_note": "Ends at" if running else "Starts at", "state": "In progress" if day == "Now" else f"Next · {when}",
+            "detail": " · ".join(x for x in (APP_NAMES[b["app"]], f"{minutes} min", _clean(b.get("expert") or "")) if x), "otp_label": otp_label, "app": APP_NAMES[b["app"]],
             "length": f"{minutes} min", "otp": str(otp or ""), "helper": _clean(b.get("expert") or ""),
             "status": _clean(b.get("status") or "")}
 

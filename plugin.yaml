@@ -1,7 +1,7 @@
 name: house-help
 label: House Help
 kind: standalone
-version: 0.3.3
+version: 0.3.4
 manifest_version: 2
 api_version: 1
 author: achou

@@ -5,17 +5,18 @@
   <div class="grid gap--large w--full h--full">
     <div class="col--span-5 flex flex--col flex--left flex--top gap h--full">
       {% if next %}
-      <span class="label label--underline lg:label--large">Next visit · {{ next.day }}</span>
-      {% if next.time_note != "" %}<span class="label lg:label--large">{{ next.time_note }}</span>{% endif %}
-      <div class="flex flex--row flex--between flex--center-y w--full gap">
-        <span class="value value--small lg:value--large">{{ next.time }}</span>
-        <div class="bg--gray-75 rounded px--4 py--2 flex flex--col flex--center-x no-shrink">
-          <span class="label">{{ next.otp_label }}</span>
-          {% if next.otp != "" %}<span class="value value--large lg:value--xlarge value--tnums text--bold">{{ next.otp }}</span>{% else %}<span class="label text--bold">not yet</span>{% endif %}
+      <div class="flex flex--col flex--left gap--xsmall w--full">
+        <span class="label lg:label--large text--bold" data-clamp="1">{{ next.state }}</span>
+        <span class="label lg:label--large" data-clamp="1">{{ next.detail }}</span>
+        <span class="label lg:label--large">{{ next.time_note }}</span>
+        <div class="flex flex--row flex--between flex--center-y w--full gap">
+          <span class="value hh-big no-shrink">{{ next.clock }}<span class="hh-ampm">{{ next.ampm }}</span></span>
+          <div class="bg--gray-75 rounded px--3 py--1 flex flex--col flex--center-x no-shrink">
+            <span class="label lg:label--large">{{ next.otp_label }}</span>
+            <span class="value value--tnums text--bold hh-big">{% if next.otp != "" %}{{ next.otp }}{% else %}NA{% endif %}</span>
+          </div>
         </div>
       </div>
-      <span class="label lg:label--large" data-clamp="1">{{ next.date }} · {{ next.app }} · {{ next.length }}</span>
-      <span class="label label--gray lg:label--large hidden lg:block" data-clamp="1">{% if next.helper != "" %}{{ next.helper }} · {% endif %}{{ next.status }}</span>
       {% else %}
       <span class="label label--underline lg:label--large">Next visit</span>
       <span class="title lg:title--large">No visit booked</span>

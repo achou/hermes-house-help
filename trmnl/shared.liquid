@@ -1,3 +1,15 @@
 {%- comment -%} House Help for TRMNL. Data comes from the House Help plugin (hermes house-help trmnl). {%- endcomment -%}
 {%- capture hh_icon -%}data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImJsYWNrIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PHBhdGggZD0iTTMgMTEuNSAxMiA0bDkgNy41Ii8+PHBhdGggZD0iTTUuNSA5Ljh2OS43aDEzVjkuOCIvPjxwYXRoIGQ9Ik0xMCAxOS41di01aDR2NSIvPjwvc3ZnPg=={%- endcapture -%}
 {%- capture hh_title -%}<div class="title_bar"><img class="image image-stroke" src="{{ hh_icon }}"><span class="title">House Help</span><span class="instance">{% if checked == "" %}Waiting for the first check{% elsif problem != "" %}Problem at {{ checked }}{% else %}Checked {{ checked }}{% endif %}</span></div>{%- endcapture -%}
+{%- comment -%} The next visit's time and OTP: one row, never wrapping, as big as each layout allows. Sizes are
+measured for the widest case ("12:45 PM" with a 4-digit OTP, a question waiting) on TRMNL OG (800x480) and,
+under .screen--lg, TRMNL X. {%- endcomment -%}
+<style>
+.trmnl .hh-big { white-space: nowrap; line-height: 1; font-size: var(--hh-big); }
+.trmnl .hh-ampm { font-size: 0.38em; margin-left: 0.12em; }
+.trmnl .view--quadrant { --hh-big: 24px; }
+.trmnl .view--half_vertical { --hh-big: 58px; }
+.trmnl .view--full, .trmnl .view--half_horizontal { --hh-big: 48px; }
+.trmnl .screen--lg .view--quadrant, .trmnl .screen--lg .view--half_vertical { --hh-big: 80px; }
+.trmnl .screen--lg .view--full, .trmnl .screen--lg .view--half_horizontal { --hh-big: 66px; }
+</style>

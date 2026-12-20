@@ -1,17 +1,17 @@
 {%- comment -%} Quadrant: only the next visit (with its OTP) and the first question waiting for your OK, big
 enough to read from across the room. Watches, later visits and open slots are on the bigger layouts. {%- endcomment -%}
-<div class="layout layout--col layout--center layout--stretch-x gap">
+<div class="layout layout--col layout--center layout--stretch-x gap--small">
   {% if next %}
-  <div class="flex flex--row flex--between flex--center-y w--full gap">
-    <div class="flex flex--col flex--left gap--xsmall">
-      <span class="label lg:label--large" data-clamp="1">{% unless next.date contains next.day %}{{ next.day }} · {% endunless %}{{ next.date }}</span>
-      {% if next.time_note != "" %}<span class="label lg:label--large">{{ next.time_note }}</span>{% endif %}
-      <span class="value value--small lg:value--large">{{ next.time }}</span>
-      <span class="label lg:label--large" data-clamp="1">{{ next.app }} · {{ next.length }}</span>
-    </div>
-    <div class="bg--gray-75 rounded px--3 py--2 flex flex--col flex--center-x no-shrink">
-      <span class="label lg:label--large">{{ next.otp_label }}</span>
-      {% if next.otp != "" %}<span class="value value--small lg:value--large value--tnums text--bold">{{ next.otp }}</span>{% else %}<span class="label lg:label--large text--bold">not yet</span>{% endif %}
+  <div class="flex flex--col flex--left gap--xsmall w--full">
+    <span class="label lg:label--large text--bold" data-clamp="1">{{ next.state }}</span>
+    <span class="label lg:label--large hidden lg:block" data-clamp="1">{{ next.detail }}</span>
+    <span class="label lg:label--large">{{ next.time_note }}</span>
+    <div class="flex flex--row flex--between flex--center-y w--full gap">
+      <span class="value hh-big no-shrink">{{ next.clock }}<span class="hh-ampm">{{ next.ampm }}</span></span>
+      <div class="bg--gray-75 rounded px--3 py--1 flex flex--col flex--center-x no-shrink">
+        <span class="label lg:label--large">{{ next.otp_label }}</span>
+        <span class="value value--tnums text--bold hh-big">{% if next.otp != "" %}{{ next.otp }}{% else %}NA{% endif %}</span>
+      </div>
     </div>
   </div>
   {% elsif needs.size > 0 %}

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.4 (2026-12-20)
+
+- **TRMNL: the next visit looks the same before and during it, and never wraps.** In every layout:
+  the status ("Next · Today, Sun 20 Dec" or "In progress"), the app and length, "Starts at" or
+  "Ends at", then the time and the OTP side by side, as big as each layout allows. With no OTP yet
+  the box says "NA" at the same size. The time and OTP never wrap: House Help sets their size per
+  layout and device (TRMNL X and the original TRMNL), measured for the widest case. On the original
+  TRMNL's quadrant the app and length line is left out to make room.
+- New payload keys `next.clock`, `next.ampm`, `next.state` and `next.detail`; `next.time_note` is now
+  "Starts at" before a visit.
+- Paste all five new `trmnl/*.liquid` files (`shared.liquid` too) into your House Help plugin's
+  markup on trmnl.com, or import a fresh `hermes house-help trmnl zip`.
 ## 0.3.3 (2026-12-20)
 
 - **TRMNL: a visit in progress reads better.** "Ends at" is now a small label above the time, so
