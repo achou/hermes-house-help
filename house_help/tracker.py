@@ -26,7 +26,7 @@ from pathlib import Path
 from . import apps, core, page, phone
 from . import settings as S
 from .core import (APP_NAMES, active_bookings, booking_text, day_label, in_visit_window, iso, load,
-                   log_change, mins, now, parse_iso, save, start_dt, time_label)
+                   end_dt, log_change, mins, now, parse_iso, save, start_dt, time_label)
 
 ENDED_RX = ("completed", "cancel", "unfulfil", "expired", "failed", "no expert", "not assigned", "refund")
 CANCEL_RX = ("cancel", "unfulfil", "expired", "failed", "no expert", "not assigned", "refund")
@@ -109,7 +109,7 @@ class Run:
                 continue
             card = min(same_day, key=lambda c: abs(mins(c["start"]) - mins(b["start"])))
             info = reader.detail(card)
-            for k in ("otp", "start", "minutes"):
+            for k in ("otp", "checkout_otp", "start", "minutes", "ends"):
                 if info.get(k):
                     card[k] = info[k]
             card["detail"] = info.get("detail")
@@ -154,8 +154,7 @@ class Run:
         for b in mine:
             if b["id"] in matched or b.get("ended"):
                 continue
-            end = start_dt(b) + timedelta(minutes=b.get("minutes") or 60)
-            if now() > end:
+            if now() > end_dt(b):
                 self.end(b, "Completed")
             else:
                 self.end(b, "Not in app")
@@ -163,7 +162,7 @@ class Run:
                                    f"probably cancelled. {self.open_that_day(b)}")
         after = int(self.st.get("track_after_end", 180))
         for b in mine:
-            if not b.get("ended") and now() > start_dt(b) + timedelta(minutes=(b.get("minutes") or 60) + after):
+            if not b.get("ended") and now() > end_dt(b) + timedelta(minutes=after):
                 self.end(b, b.get("status") or "Completed")
 
     def add_booking(self, app: str, s: dict) -> None:
@@ -185,6 +184,11 @@ class Run:
             old = time_label(b["start"])
             b["start"] = s["start"]
             log_change(f"Time changed: {booking_text(b)} (was {old})", b["app"], "time")
+        if s.get("ends"):
+            b["ends"] = s["ends"]
+        if s.get("checkout_otp") and s["checkout_otp"] != b.get("checkout_otp"):
+            b["checkout_otp"] = s["checkout_otp"]
+            log_change(f"Check-out OTP {b['checkout_otp']} for {booking_text(b)}", b["app"], "otp")
         if s.get("otp") and s["otp"] != b.get("otp"):
             b["otp"] = s["otp"]
             log_change(f"OTP {b['otp']} for {booking_text(b)}", b["app"], "otp")

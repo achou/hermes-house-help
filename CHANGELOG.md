@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.2 (2026-12-20)
+
+- **Fix: a visit in progress showed its end time as the start time.** Snabbit's screen for a
+  running visit says "Ends at 3:39 PM"; House Help read that as the visit moving to 3:39 PM. It now
+  keeps the booked start and shows "ends at 3:39 PM" in status, on the page and on the TRMNL
+  (where the time reads "Ends at 3:39 PM" under "Now"), and treats the visit as over at that time.
+- **Check-out OTP.** While a visit is in progress Snabbit shows a check-out OTP, one digit per box.
+  House Help now reads it and shows it instead of the start OTP until the visit ends ("Check-out
+  OTP" in status and on the page; the TRMNL shows it under "OTP"). OTPs shown one digit per box
+  are read before a visit too.
 ## 0.3.1 (2026-12-19)
 
 - **TRMNL quadrant, simpler and bigger.** A quarter of a mashup now shows only the next visit

@@ -105,9 +105,10 @@ def export() -> Path | None:
 
 def _public_booking(b: dict) -> dict:
     keep = ("id", "app", "date", "start", "minutes", "service", "status", "otp", "expert",
-            "price", "first_seen", "last_seen", "original_start")
+            "price", "first_seen", "last_seen", "original_start", "ends")
     out = {k: b.get(k) for k in keep}
     out["app_name"] = core.APP_NAMES[b["app"]]
     out["day_label"] = day_label(datetime.fromisoformat(b["date"]).date())
-    out["time_label"] = time_label(b["start"])
+    out["time_label"] = core.when_label(b)
+    out["otp_label"], out["otp"] = core.current_otp(b)
     return out

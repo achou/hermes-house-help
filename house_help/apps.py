@@ -16,6 +16,7 @@ from .core import parse_clock, parse_day
 from .phone import X, Y
 
 TIME_RX = re.compile(r"^\d{1,2}:\d{2}\s*[ap]m$", re.I)
+ENDS_RX = re.compile(r"\bends?\s+(?:at\s+|by\s+)?(\d{1,2}(?::\d{2})?\s*[ap]\.?m)", re.I)
 MONEY_RX = re.compile(r"₹\s*([\d,]+(?:\.\d+)?)")
 POPUP_RX = re.compile(r"^(Close Pass offer|Alright, got it|Not now|Maybe later|Skip|Close|Dismiss|Later)$", re.I)
 LOGIN_RX = re.compile(r"(enter (your )?(mobile|phone)|log ?in|sign ?in|verify otp|get otp)", re.I)
@@ -152,6 +153,10 @@ def booking_fields(text: str) -> dict:
     d = parse_day(text.split("|")[0]) or parse_day(text)
     if d:
         out["date"] = d.isoformat()
+    m = ENDS_RX.search(text)
+    if m:  # a visit in progress: "Ends at 3:39 PM" is when it ends, not a new start time
+        out["ends"] = parse_clock(m.group(1))
+        text = text[:m.start()] + text[m.end():]
     t = parse_clock(text)
     if t:
         out["start"] = t
@@ -162,6 +167,32 @@ def booking_fields(text: str) -> dict:
     m = re.search(r"OTP\D{0,12}(\d{4,6})\b", text, re.I)
     if m:
         out["otp"] = m.group(1)
+    for key, code in split_otps(text).items():
+        out.setdefault(key, code)
+    return out
+
+
+OTP_LABEL_RX = re.compile(r"\b(check-?\s?out|end(?:ing)?)?\s*OTP\b", re.I)
+
+
+def split_otps(text: str) -> dict:
+    """OTPs shown one digit per box (Snabbit: "Check-out OTP | Share with expert… | 3 | 8 | 3").
+    A "Check-out"/"End" OTP is the code that ends a visit in progress: kept apart from the start OTP."""
+    parts = [p.strip() for p in text.split("|")]
+    out: dict = {}
+    for i, p in enumerate(parts):
+        m = OTP_LABEL_RX.search(p)
+        if not m or LOGIN_RX.search(p):
+            continue
+        key = "checkout_otp" if m.group(1) else "otp"
+        digits = ""
+        for q in parts[i + 1:i + 8]:
+            if re.fullmatch(r"\d", q):
+                digits += q
+            elif digits or OTP_LABEL_RX.search(q):
+                break
+        if 3 <= len(digits) <= 6 and key not in out:
+            out[key] = digits
     return out
 
 

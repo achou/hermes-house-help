@@ -141,6 +141,33 @@ def start_dt(b: dict) -> datetime:
     return datetime.combine(date.fromisoformat(b["date"]), time.fromisoformat(b["start"]), TZ)
 
 
+def in_progress(b: dict) -> bool:
+    return any(w in (b.get("status") or "").lower() for w in ("in progress", "ongoing"))
+
+
+def end_dt(b: dict) -> datetime:
+    """When the visit ends: the app's own "Ends at" once it has started, else start + length."""
+    if b.get("ends") and in_progress(b):
+        e = datetime.combine(date.fromisoformat(b["date"]), time.fromisoformat(b["ends"]), TZ)
+        return e if e >= start_dt(b) - timedelta(hours=2) else e + timedelta(days=1)
+    return start_dt(b) + timedelta(minutes=b.get("minutes") or 60)
+
+
+def current_otp(b: dict) -> tuple[str, str | None]:
+    """(label, code) for the OTP that matters now: the check-out OTP while a visit is in progress
+    (the app shows it to end the visit), else the start OTP."""
+    if b.get("checkout_otp") and in_progress(b):
+        return "Check-out OTP", b["checkout_otp"]
+    return "OTP", b.get("otp")
+
+
+def when_label(b: dict) -> str:
+    """'3:00 PM' for a visit not started yet; 'ends at 3:39 PM' while it is in progress."""
+    if b.get("ends") and in_progress(b):
+        return f"ends at {time_label(b['ends'])}"
+    return time_label(b["start"])
+
+
 # -- schedule ------------------------------------------------------------------------------------
 
 def in_slot_hours(at: datetime) -> bool:
@@ -234,7 +261,7 @@ def recent_changes(days: int = CHANGES_DAYS) -> list[dict]:
 
 def booking_text(b: dict) -> str:
     d = date.fromisoformat(b["date"])
-    return f"{APP_NAMES[b['app']]} · {day_label(d)}, {time_label(b['start'])} · {b.get('minutes') or '?'} min"
+    return f"{APP_NAMES[b['app']]} · {day_label(d)}, {when_label(b)} · {b.get('minutes') or '?'} min"
 
 
 def active_bookings(bookings: dict | None = None) -> list[dict]:
@@ -247,7 +274,7 @@ def in_visit_window(b: dict, at: datetime | None = None) -> bool:
     s = start_dt(b)
     before = int(ST.get("track_before_start", 60))
     after = int(ST.get("track_after_end", 180))
-    return s - timedelta(minutes=before) <= at <= s + timedelta(minutes=(b.get("minutes") or 60) + after)
+    return s - timedelta(minutes=before) <= at <= end_dt(b) + timedelta(minutes=after)
 
 
 def length_label(app: str, minutes: int | None) -> str | None:

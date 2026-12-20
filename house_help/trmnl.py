@@ -21,7 +21,8 @@ from pathlib import Path
 
 from . import core, state
 from . import settings as S
-from .core import APP_NAMES, active_bookings, day_label, iso, load, now, parse_iso, save, start_dt, time_label
+from .core import (APP_NAMES, active_bookings, day_label, end_dt, iso, load, now, parse_iso, save, start_dt, time_label,
+                   when_label)
 
 LIMIT = 5 * 1024                 # TRMNL's stored-data limit (10 KB with TRMNL+)
 MIN_GAP = timedelta(minutes=5)   # 12 pushes an hour
@@ -214,9 +215,10 @@ def _visit(b: dict, at: datetime) -> dict:
     d = date.fromisoformat(b["date"])
     start = start_dt(b)
     minutes = b.get("minutes") or 60
-    day = "Now" if start <= at <= start + timedelta(minutes=minutes) else _rel(d, at.date())
-    return {"day": day, "date": day_label(d), "time": time_label(b["start"]), "app": APP_NAMES[b["app"]],
-            "length": f"{minutes} min", "otp": str(b.get("otp") or ""), "helper": _clean(b.get("expert") or ""),
+    day = "Now" if start <= at <= end_dt(b) or core.in_progress(b) else _rel(d, at.date())
+    w = when_label(b)
+    return {"day": day, "date": day_label(d), "time": w[0].upper() + w[1:], "app": APP_NAMES[b["app"]],
+            "length": f"{minutes} min", "otp": str(core.current_otp(b)[1] or ""), "helper": _clean(b.get("expert") or ""),
             "status": _clean(b.get("status") or "")}
 
 

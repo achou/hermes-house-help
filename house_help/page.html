@@ -217,7 +217,7 @@ function render() {
     $("#next .body").innerHTML = `<div class="next">
       <div class="when">${esc(n.day_label)}, ${esc(n.time_label)}${moved}</div>
       <div class="meta">${app(n.app)} · ${esc(n.minutes || "?")} min${n.expert ? ` · ${esc(n.expert)}` : ""}${n.price ? ` · ${esc(rupees(n.price))}` : ""}</div>
-      <div class="otp">${n.otp ? `<span class="label">OTP</span><span class="code">${esc(n.otp)}</span>` : `<span class="label">OTP</span><span class="pending">comes when an expert is assigned</span>`}</div>
+      <div class="otp">${n.otp ? `<span class="label">${esc(n.otp_label || "OTP")}</span><span class="code">${esc(n.otp)}</span>` : `<span class="label">OTP</span><span class="pending">comes when an expert is assigned</span>`}</div>
       ${n.status ? `<span class="status-pill">${esc(n.status)}</span>` : ""}
       ${S.screen ? `<div class="shot"><div class="meta">Booking screen · ${esc(ago(S.screen.at))}</div><img src="${S.screen.data}" alt="Latest booking screen"></div>` : ""}
     </div>`;
@@ -237,7 +237,7 @@ function render() {
   const up = S.upcoming || [];
   $("#upcoming .body").innerHTML = up.length ? up.map((b) => `<div class="item"><div class="row">
       <div><b>${esc(b.day_label)}, ${esc(b.time_label)}</b> · ${app(b.app)} · ${esc(b.minutes || "?")} min</div>
-      <div class="right">${b.otp ? `OTP <b>${esc(b.otp)}</b>` : "OTP later"}</div></div>
+      <div class="right">${b.otp ? `${esc(b.otp_label || "OTP")} <b>${esc(b.otp)}</b>` : "OTP later"}</div></div>
       ${b.status ? `<div class="meta">${esc(b.status)}</div>` : ""}</div>`).join("")
     : `<div class="empty">${n ? "Nothing else booked." : "Nothing booked."}</div>`;
 

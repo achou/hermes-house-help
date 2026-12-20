@@ -37,7 +37,8 @@ def status() -> str:
     bookings = [b for b in active_bookings() if b["app"] in enabled]
     out.append("Upcoming:" if bookings else "Upcoming: none")
     for b in bookings:
-        extra = " · ".join(x for x in (f"OTP {b['otp']}" if b.get("otp") else "OTP not yet",
+        otp_label, otp = core.current_otp(b)
+        extra = " · ".join(x for x in (f"{otp_label} {otp}" if otp else "OTP not yet",
                                        b.get("expert"), b.get("status")) if x)
         out.append(f"• {booking_text(b)} · {extra}")
     for w in load("watches.json", []):
