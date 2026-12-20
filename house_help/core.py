@@ -154,10 +154,10 @@ def end_dt(b: dict) -> datetime:
 
 
 def current_otp(b: dict) -> tuple[str, str | None]:
-    """(label, code) for the OTP that matters now: the check-out OTP while a visit is in progress
-    (the app shows it to end the visit), else the start OTP."""
+    """(label, code) for the OTP that matters now: the check-out ("End") OTP while a visit is in
+    progress (the app shows it to end the visit), else the start OTP."""
     if b.get("checkout_otp") and in_progress(b):
-        return "Check-out OTP", b["checkout_otp"]
+        return "End OTP", b["checkout_otp"]
     return "OTP", b.get("otp")
 
 

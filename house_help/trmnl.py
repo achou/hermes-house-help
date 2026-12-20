@@ -21,8 +21,7 @@ from pathlib import Path
 
 from . import core, state
 from . import settings as S
-from .core import (APP_NAMES, active_bookings, day_label, end_dt, iso, load, now, parse_iso, save, start_dt, time_label,
-                   when_label)
+from .core import (APP_NAMES, active_bookings, day_label, end_dt, iso, load, now, parse_iso, save, start_dt, time_label)
 
 LIMIT = 5 * 1024                 # TRMNL's stored-data limit (10 KB with TRMNL+)
 MIN_GAP = timedelta(minutes=5)   # 12 pushes an hour
@@ -216,9 +215,11 @@ def _visit(b: dict, at: datetime) -> dict:
     start = start_dt(b)
     minutes = b.get("minutes") or 60
     day = "Now" if start <= at <= end_dt(b) or core.in_progress(b) else _rel(d, at.date())
-    w = when_label(b)
-    return {"day": day, "date": day_label(d), "time": w[0].upper() + w[1:], "app": APP_NAMES[b["app"]],
-            "length": f"{minutes} min", "otp": str(core.current_otp(b)[1] or ""), "helper": _clean(b.get("expert") or ""),
+    running = bool(b.get("ends")) and core.in_progress(b)
+    otp_label, otp = core.current_otp(b)
+    return {"day": day, "date": day_label(d), "time": time_label(b["ends"] if running else b["start"]),
+            "time_note": "Ends at" if running else "", "otp_label": otp_label, "app": APP_NAMES[b["app"]],
+            "length": f"{minutes} min", "otp": str(otp or ""), "helper": _clean(b.get("expert") or ""),
             "status": _clean(b.get("status") or "")}
 
 

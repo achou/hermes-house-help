@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.3 (2026-12-20)
+
+- **TRMNL: a visit in progress reads better.** "Ends at" is now a small label above the time, so
+  the big time ("3:39 PM") stays on one line in every layout instead of wrapping. The OTP box is
+  labelled "End OTP" while it shows the code that ends the visit, and "OTP" before the visit.
+- The check-out OTP is now called "End OTP" in status and on the page too.
+- New payload keys `next.time_note` and `next.otp_label`. TRMNL doesn't update a plugin's markup
+  on its own: paste the four new `trmnl/*.liquid` files into your House Help plugin's markup on
+  trmnl.com (or import a fresh `hermes house-help trmnl zip`). Until you do, the old markup shows
+  the end time without "Ends at" and the box still says "OTP".
 ## 0.3.2 (2026-12-20)
 
 - **Fix: a visit in progress showed its end time as the start time.** Snabbit's screen for a

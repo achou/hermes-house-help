@@ -42,7 +42,7 @@ class InProgressTest(unittest.TestCase):
         self.assertEqual(page._public_booking(self.b)["time_label"], "ends at 3:39 PM")
         at = datetime.combine(core.now().date(), datetime.strptime("15:30", "%H:%M").time(), core.TZ)
         v = trmnl._visit(self.b, at)
-        self.assertEqual((v["day"], v["time"]), ("Now", "Ends at 3:39 PM"))
+        self.assertEqual((v["day"], v["time_note"], v["time"]), ("Now", "Ends at", "3:39 PM"))
 
     def test_check_out_otp_read_from_digit_boxes(self):
         f = apps.booking_fields(DETAIL)
@@ -56,16 +56,19 @@ class InProgressTest(unittest.TestCase):
         run.compare(run.bookings["snabbit-x"], seen)
         b = run.bookings["snabbit-x"]
         self.assertEqual((b["otp"], b["checkout_otp"]), ("789", "383"))
-        self.assertEqual(core.current_otp(b), ("Check-out OTP", "383"))
+        self.assertEqual(core.current_otp(b), ("End OTP", "383"))
         write(self.d, "bookings.json", {"snabbit-x": b})
-        self.assertIn("· Check-out OTP 383 · In Progress", state.status())
+        self.assertIn("· End OTP 383 · In Progress", state.status())
         pb = page._public_booking(b)
-        self.assertEqual((pb["otp_label"], pb["otp"]), ("Check-out OTP", "383"))
-        self.assertEqual(trmnl._visit(b, core.now())["otp"], "383")
+        self.assertEqual((pb["otp_label"], pb["otp"]), ("End OTP", "383"))
+        v = trmnl._visit(b, core.now())
+        self.assertEqual((v["otp_label"], v["otp"]), ("End OTP", "383"))
 
     def test_before_the_visit_the_start_otp_shows(self):
         self.b["checkout_otp"] = "383"
         self.assertEqual(core.current_otp(self.b), ("OTP", "789"))
+        v = trmnl._visit(self.b, core.now())
+        self.assertEqual((v["time_note"], v["time"], v["otp_label"], v["otp"]), ("", "3:00 PM", "OTP", "789"))
 
     def test_not_started_yet_still_shows_the_start(self):
         self.assertEqual(core.when_label(self.b), "3:00 PM")

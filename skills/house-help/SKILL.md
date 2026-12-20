@@ -1,7 +1,7 @@
 ---
 name: house-help
 description: "Use when booking or checking house help on Pronto/Snabbit."
-version: 0.3.2
+version: 0.3.3
 metadata:
   hermes:
     tags: [house-help, pronto, snabbit, android, adb, bookings]

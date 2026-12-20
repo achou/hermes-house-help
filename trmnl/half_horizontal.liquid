@@ -4,11 +4,12 @@
       {% if next %}
       <div class="flex flex--col flex--left gap--xsmall">
         <span class="label label--underline lg:label--large">Next visit · {{ next.day }}</span>
+        {% if next.time_note != "" %}<span class="label lg:label--large">{{ next.time_note }}</span>{% endif %}
         <span class="value value--small lg:value--large">{{ next.time }}</span>
         <span class="label lg:label--large" data-clamp="1">{{ next.date }} · {{ next.app }}</span>
       </div>
       <div class="bg--gray-75 rounded px--4 py--2 flex flex--col flex--center-x no-shrink">
-        <span class="label">OTP</span>
+        <span class="label">{{ next.otp_label }}</span>
         {% if next.otp != "" %}<span class="value value--base lg:value--xlarge value--tnums text--bold">{{ next.otp }}</span>{% else %}<span class="label text--bold">not yet</span>{% endif %}
       </div>
       {% else %}
